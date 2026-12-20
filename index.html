@@ -6,833 +6,1212 @@
 .code-window{margin-top:20px;background:#152735;border:1px solid #243e4c;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px #143b5410}.code-toolbar{display:flex;align-items:center;justify-content:space-between;gap:15px;background:#203e4b;border-bottom:1px solid #385965;color:#eaf4f5;padding:10px 15px}.code-file{font:600 14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}.code-meta{display:block;font-size:11px;color:#b7d5d8}.copy-area{display:flex;align-items:center;gap:10px}.copy-status{color:#b5eed1;font-size:12px}.copy-btn{display:grid;place-items:center;width:40px;height:40px;border:1px solid #62858b;border-radius:7px;background:#315451;color:#f3fbfb;cursor:pointer;flex:none}.copy-btn:hover{background:#087e82;border-color:#a3dddd}.copy-btn:focus-visible{outline:3px solid #9de5e6;outline-offset:2px}.copy-icon{width:15px;height:16px;border:1.7px solid currentColor;border-radius:3px;position:relative;margin:3px 0 0 4px}.copy-icon:before{content:"";position:absolute;width:11px;height:12px;border:1.7px solid currentColor;border-radius:3px;top:-6px;left:-6px;clip-path:polygon(0 0,100% 0,100% 25%,25% 25%,25% 100%,0 100%)}.copy-btn.copied .copy-icon{width:17px;height:10px;border:0;border-left:3px solid #b5eed1;border-bottom:3px solid #b5eed1;transform:rotate(-45deg);border-radius:0;margin:0 0 5px}.copy-btn.copied .copy-icon:before{display:none}.code-window pre{padding:18px 20px;margin:0;max-height:460px;overflow:auto;white-space:pre;color:#d2e8eb;font:12.75px/1.65 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;tab-size:4;scrollbar-color:#5d7b87 #1c3340}.code-window pre:focus-visible{outline:2px solid #89d3d5;outline-offset:-2px}.code-window pre code{font:inherit}.code-footer{background:#203e4b;color:#bdd5da;padding:8px 16px;font-size:12px;border-top:1px solid #385965}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:850px){.shell{display:block}.sidebar{position:static;height:auto;padding:18px 20px;border-right:0;border-bottom:1px solid var(--line)}.nav-sub{margin-bottom:12px}.sidebar nav{display:flex;flex-wrap:wrap;gap:4px}.sidebar nav a{padding:6px 8px}.sidebar nav a:nth-child(4){margin:0;border:0;padding:6px 8px;border-radius:7px}.main{padding:22px 15px 36px}.hero{padding:25px 23px}.section{padding:19px 17px}.code-window pre{max-height:350px;padding:14px}.section h2{font-size:22px}.table-wrap table{min-width:460px}}
 @media print{.sidebar,.copy-area,.code-footer{display:none}.shell{display:block}.main{padding:0;max-width:none}.section{break-inside:auto;border:0;padding:12px 0}.hero{background:none;color:#143b54;padding:0}.hero p,.hero .eyebrow{color:#143b54}.hero li{border-color:#a8b6bc}.code-window{box-shadow:none;background:#f2f6f6;border-color:#ccc}.code-window pre{max-height:none;white-space:pre-wrap;overflow:visible;color:#132d3b;font-size:9pt}.code-toolbar{background:#e7eeee;color:#132d3b}.code-meta{color:#456}.audit{break-before:page} }
-</style></head><body><div class="shell"><aside class="sidebar"><div class="brand">XCARET</div><div class="nav-sub">Validación de accesos · Agentforce</div><nav aria-label="Índice del documento"><a href="#ambiente">Identificación del ambiente</a><a href="#colores">Significado de colores</a><a href="#resultado">Interpretación del resultado</a><a href="#fotografia">Fotografía</a><a href="#afi">AFI</a><a href="#facturacion">Facturación</a><a href="#cupones">Reenvío de cupones</a><a href="#seguimiento">Seguimiento de casos</a><a href="#agente">Agente: permisos compartidos</a><a href="#custom-metadata">Custom Metadata</a><a href="#flows-activos">Activación de Flows</a></nav></aside><main class="main"><header class="hero"><p class="eyebrow">AGENTFORCE / XCARET</p><h1>Auditoría de permisos y configuración</h1><p>Validación comparativa de accesos, Custom Metadata y activación de Flows en FullCopy y Producción.</p><ul><li>8 auditorías</li><li>8 Permission Sets</li><li>4 Custom Metadata documentadas</li><li>45 flows identificados</li><li>Solo lectura</li></ul></header><section class="section guide" id="ambiente"><h2>Identificación del ambiente</h2><p class="">Cada línea identifica el ambiente; las auditorías de permisos incluyen también la funcionalidad y, cuando corresponde, el Permission Set. El dominio y el ID de organización permiten distinguir FullCopy (FC) de Producción (PROD). El código muestra FULLCOPY (FC) si detecta --fullcopy en el dominio, SANDBOX en otros sandboxes y PROD / NO SANDBOX en otras organizaciones. Esta última etiqueta no certifica que una org sea producción.</p></section><section class="section guide" id="colores"><h2>Qué significa cada color</h2><p>Esta leyenda corresponde a las auditorías de permisos. Las dos auditorías de configuración incluyen su propia interpretación de colores.</p><div class="table-wrap"><table><thead><tr><th>Color</th><th>Qué significa exactamente</th><th>Qué hacer</th></tr></thead><tbody><tr><td><span class="color-label green">🟢 Verde</span></td><td>Hay un resultado positivo: permiso encontrado, clase asignada y válida, flow asignado y activo, campo con lectura o asignación directa activa al agente.</td><td>Comparar con FC. No significa que los ambientes sean iguales.</td></tr><tr><td><span class="color-label red">🔴 Rojo</span></td><td>No se encontró el set, falta la asignación directa al agente, la clase es inválida o falta un acceso Apex/Flow de la referencia histórica y todos los vínculos pudieron resolverse.</td><td>Revisar el nombre mostrado. Confirmar con FC antes de corregir.</td></tr><tr><td><span class="color-label yellow">🟡 Amarillo</span></td><td>Hay algo que revisar: flow asignado sin versión activa, acceso cuyo nombre no se pudo resolver, otro tipo de acceso, usuario inactivo o referencia no confirmada con nombres sin resolver.</td><td>No asignar nada automáticamente. Revisar la causa concreta que aparece en la línea.</td></tr><tr><td><span class="color-label blue">🔵 Azul</span></td><td>Información: ambiente, CRUD de objetos, campos sin lectura registrada, revisión del BK, cantidades y resumen.</td><td>Comparar los valores true/false con FC.</td></tr></tbody></table></div><p class="source">Fuente de referencia histórica: Xcaret_Detalle_Permisos_FullCopy(1).pdf (16/12/2026) y scripts compartidos (Markdown pegado(3).md). Validación de compilación y prueba en FullCopy pendientes antes de ejecutar en producción.</p><h3>Ejemplos de amarillo</h3><p class="warning">🟡 FLOW | MiFlow | ASIGNADO: SI | VERSION ACTIVA: false. El permiso sí está asignado. Lo que se debe revisar es la activación del flow.</p><p class="warning">🟡 FLOW | ASIGNADO: SI | NOMBRE NO RESUELTO | 300… El acceso sí está registrado, pero la consulta no encontró su nombre. Revisar por ID en la misma org; no copiar ese ID a PROD.</p><p class="warning">🟡 OTRO ACCESO | tipo | ID… El vínculo existe, pero no es una clase Apex ni un flow. El script no identifica su nombre; requiere revisión.</p><p class="">Un flow adicional que tiene acceso y está activo sale verde, aunque no figure en la referencia histórica. Un campo con READ: true y EDIT: false es verde: tiene lectura, no edición. Esto es correcto cuando FC tiene la misma configuración. Un campo con READ: false es azul, no se declara faltante sin comparar FC.</p></section><section class="section guide" id="resultado"><h2>Interpretación del resultado</h2><div class="table-wrap"><table><thead><tr><th>Dato en el log</th><th>Qué significa / dónde buscar</th></tr></thead><tbody><tr><td>APEX / FLOW</td><td>Nombre API del componente. Ir al Permission Set → Apex Class Access o Flow Access. La activación del flow se revisa en Setup → Flows.</td></tr><tr><td>OBJETO</td><td>READ (leer), CREATE (crear), EDIT (editar), DELETE (borrar), VIEW ALL FIELDS (leer todos los campos), VIEW ALL RECORDS (ver todos los registros), MODIFY ALL RECORDS (modificar todos). Ir a Object Settings.</td></tr><tr><td>CAMPO</td><td>Objeto.Campo, por ejemplo Case.Es_Critico__c. READ: lectura; EDIT: edición. Buscar por API name en Object Settings → objeto → Edit. Si no aparece, verificar Object Manager → Fields &amp; Relationships y View All Fields.</td></tr><tr><td>CAMPOS POR OBJETO</td><td>Cantidad de filas de permisos de campo por objeto y set. No equivale al total de campos del objeto ni a los permisos efectivos del usuario.</td></tr><tr><td>USUARIO</td><td>Indica si el Permission Set está asignado directamente a Xcaret Agentforce y si el usuario está activo. Ir a Manage Assignments. No incluye asignación mediante grupos.</td></tr><tr><td>RESUMEN GENERAL</td><td>APEX, FLOWS, OBJETOS, CAMPOS, READ, EDIT, OTROS y TOTAL por set. TOTAL suma las entradas Apex, Flow, objeto, campo y otros; no vuelve a sumar READ/EDIT. SIN NOMBRE y REFERENCIA NO CONFIRMADA son incidencias, no permisos adicionales.</td></tr><tr><td>TOTALES</td><td>Suma de las entradas de los sets encontrados y los sets asignados al usuario activo. Un campo repetido en dos sets se cuenta dos veces.</td></tr></tbody></table></div><p class="callout"><strong>Importante:</strong> si un campo no figura en PROD, no aparecerá en rojo porque no existe una fila que imprimir. Comparar su nombre y sus flags con el listado de FC. Si View All Fields está habilitado, verificar primero que la lectura ya está cubierta; no habilitar permisos de más.</p><p class="">Los nombres históricos de Apex y Flows que usan los scripts provienen de la matriz del 16/12/2026; pueden haber cambiado. Una referencia no confirmada no demuestra por sí sola una diferencia con el FC actual. El script no comprueba licencias, grupos, permisos efectivos ni ejecución funcional.</p></section><section class="section audit" id="fotografia"><h2>Fotografía</h2><p class=""><strong>Subagente / alcance:</strong> Atiende las solicitudes relacionadas con fotografías.</p><div class="permission"><span>Permission Set</span><div><code>COM_r3_fotos</code></div></div><p class=""><strong>Qué hace el script:</strong> Comprueba los accesos configurados para las clases, los flows, los objetos y campos de fotografías.</p><p class=""><strong>Qué revisar al terminar:</strong> el bloque RESUMEN GENERAL muestra los nombres de los permisos, las cantidades de clases, flows, objetos y campos, los permisos de lectura/edición y la asignación directa al usuario. Comparar el mismo bloque y el detalle de FC y PROD.</p><div class="code-window" data-script="fotografia">
-      <div class="code-toolbar"><div><span class="code-file">Fotografia.apex</span><span class="code-meta">Apex · 130 líneas</span></div>
+</style></head><body><div class="shell"><aside class="sidebar"><div class="brand">XCARET</div><div class="nav-sub">Validación de accesos · Agentforce</div><nav aria-label="Índice del documento"><a href="#ambiente">Identificación del ambiente</a><a href="#colores">Significado de colores</a><a href="#resultado">Interpretación del resultado</a><a href="#fotografia">Fotografía</a><a href="#afi">AFI</a><a href="#facturacion">Facturación</a><a href="#cupones">Reenvío de cupones</a><a href="#seguimiento">Seguimiento de casos</a><a href="#agente">Agente: permisos compartidos</a><a href="#custom-metadata">Custom Metadata</a><a href="#flows-activos">Activación de Flows</a></nav></aside><main class="main"><header class="hero"><p class="eyebrow">AGENTFORCE / XCARET</p><h1>Auditoría de permisos y configuración</h1><p>Validación comparativa de accesos, Custom Metadata y activación de Flows en FullCopy y Producción.</p><ul><li>8 auditorías</li><li>8 Permission Sets</li><li>4 Custom Metadata documentadas</li><li>45 flows identificados</li><li>Solo lectura</li></ul></header><section class="section guide" id="ambiente"><h2>Identificación del ambiente</h2><p class="">Cada línea identifica el ambiente; las auditorías de permisos incluyen también la funcionalidad y, cuando corresponde, el Permission Set. El dominio y el ID de organización permiten distinguir FullCopy (FC) de Producción (PROD). El código muestra FULLCOPY (FC) si detecta --fullcopy en el dominio, SANDBOX en otros sandboxes y PROD / NO SANDBOX en otras organizaciones. Esta última etiqueta no certifica que una org sea producción.</p></section><section class="section guide" id="colores"><h2>Qué significa cada color</h2><p>Las cantidades de referencia se muestran como actual / referencia: verde si coinciden, rojo si son menores y amarillo si son mayores. La referencia histórica es del 16/12/2026; Facturación usa los 2 flows observados en FC el 19/12 y el agente usa los campos observados ese día. Las diferencias de cantidad requieren comparar los nombres de los dos ambientes; no prueban por sí solas igualdad o falta de acceso.</p><p>Esta leyenda corresponde a las auditorías de permisos. Las dos auditorías de configuración incluyen su propia interpretación de colores.</p><div class="table-wrap"><table><thead><tr><th>Color</th><th>Qué significa exactamente</th><th>Qué hacer</th></tr></thead><tbody><tr><td><span class="color-label green">🟢 Verde</span></td><td>Hay un resultado positivo: permiso encontrado, clase asignada y válida, flow asignado y activo, campo con lectura o asignación directa activa al agente.</td><td>Comparar con FC. No significa que los ambientes sean iguales.</td></tr><tr><td><span class="color-label red">🔴 Rojo</span></td><td>No se encontró el set, falta la asignación directa al agente, la clase es inválida o falta un acceso Apex/Flow de la referencia histórica y todos los vínculos pudieron resolverse.</td><td>Revisar el nombre mostrado. Confirmar con FC antes de corregir.</td></tr><tr><td><span class="color-label yellow">🟡 Amarillo</span></td><td>Hay algo que revisar: flow asignado sin versión activa, acceso cuyo nombre no se pudo resolver, otro tipo de acceso, usuario inactivo o referencia no confirmada con nombres sin resolver.</td><td>No asignar nada automáticamente. Revisar la causa concreta que aparece en la línea.</td></tr><tr><td><span class="color-label blue">🔵 Azul</span></td><td>Información: ambiente, CRUD de objetos, campos sin lectura registrada, revisión del BK, cantidades y resumen.</td><td>Comparar los valores true/false con FC.</td></tr></tbody></table></div><p class="source">Fuente de referencia histórica: Xcaret_Detalle_Permisos_FullCopy(1).pdf (16/12/2026) y scripts compartidos (Markdown pegado(3).md). Validación de compilación y prueba en FullCopy pendientes antes de ejecutar en producción.</p><h3>Ejemplos de amarillo</h3><p class="warning">🟡 FLOW | MiFlow | ASIGNADO: SI | ESTADO: INACTIVO. El permiso sí está asignado. Lo que se debe revisar es la activación del flow.</p><p class="warning">🟡 FLOW | ASIGNADO: SI | NOMBRE NO RESUELTO | 300… El acceso sí está registrado, pero la consulta no encontró su nombre. Revisar por ID en la misma org; no copiar ese ID a PROD.</p><p class="warning">🟡 OTRO ACCESO | tipo | ID… El vínculo existe, pero no es una clase Apex ni un flow. El script no identifica su nombre; requiere revisión.</p><p class="">Un flow adicional que tiene acceso y está activo sale verde, aunque no figure en la referencia histórica. Un campo con READ: true y EDIT: false es verde: tiene lectura, no edición. Esto es correcto cuando FC tiene la misma configuración. Un campo con READ: false es azul, no se declara faltante sin comparar FC.</p></section><section class="section guide" id="resultado"><h2>Interpretación del resultado</h2><div class="table-wrap"><table><thead><tr><th>Dato en el log</th><th>Qué significa / dónde buscar</th></tr></thead><tbody><tr><td>APEX / FLOW</td><td>Nombre API del componente. Ir al Permission Set → Apex Class Access o Flow Access. La activación del flow se revisa en Setup → Flows.</td></tr><tr><td>OBJETO</td><td>READ (leer), CREATE (crear), EDIT (editar), DELETE (borrar), VIEW ALL FIELDS (leer todos los campos), VIEW ALL RECORDS (ver todos los registros), MODIFY ALL RECORDS (modificar todos). Ir a Object Settings.</td></tr><tr><td>CAMPO</td><td>Objeto.Campo, por ejemplo Case.Es_Critico__c. READ: lectura; EDIT: edición. Buscar por API name en Object Settings → objeto → Edit. Si no aparece, verificar Object Manager → Fields &amp; Relationships y View All Fields.</td></tr><tr><td>CAMPOS POR OBJETO</td><td>Cantidad de filas de permisos de campo por objeto y set. No equivale al total de campos del objeto ni a los permisos efectivos del usuario.</td></tr><tr><td>USUARIO</td><td>Indica si el Permission Set está asignado directamente a Xcaret Agentforce y si el usuario está activo. Ir a Manage Assignments. No incluye asignación mediante grupos.</td></tr><tr><td>RESUMEN GENERAL</td><td>APEX, FLOWS, OBJETOS, CAMPOS, READ, EDIT, OTROS y TOTAL por set. TOTAL suma las entradas Apex, Flow, objeto, campo y otros; no vuelve a sumar READ/EDIT. SIN NOMBRE y REFERENCIA NO CONFIRMADA son incidencias, no permisos adicionales.</td></tr><tr><td>TOTALES</td><td>Suma de las entradas de los sets encontrados y los sets asignados al usuario activo. Un campo repetido en dos sets se cuenta dos veces.</td></tr></tbody></table></div><p class="callout"><strong>Importante:</strong> si un campo no figura en PROD, no aparecerá en rojo porque no existe una fila que imprimir. Comparar su nombre y sus flags con el listado de FC. Si View All Fields está habilitado, verificar primero que la lectura ya está cubierta; no habilitar permisos de más.</p><p class="">Los nombres históricos de Apex y Flows que usan los scripts provienen de la matriz del 16/12/2026; pueden haber cambiado. Una referencia no confirmada no demuestra por sí sola una diferencia con el FC actual. El script no comprueba licencias, grupos, permisos efectivos ni ejecución funcional.</p></section><section class="section audit" id="fotografia"><h2>Fotografía</h2><p class=""><strong>Subagente / alcance:</strong> Atiende las solicitudes relacionadas con fotografías.</p><div class="permission"><span>Permission Set</span><div><code>COM_r3_fotos</code></div></div><p class=""><strong>Qué hace el script:</strong> Comprueba los accesos configurados para las clases, los flows, los objetos y campos de fotografías.</p><p class=""><strong>Qué revisar al terminar:</strong> el bloque RESUMEN GENERAL DE PERMISOS muestra los nombres de los permisos, las cantidades de clases, flows, objetos y campos, los permisos de lectura/edición y la asignación directa al usuario. Comparar el mismo bloque y el detalle de FC y PROD.</p><div class="code-window" data-script="fotografia">
+      <div class="code-toolbar"><div><span class="code-file">Fotografia.apex</span><span class="code-meta">Apex · 193 líneas</span></div>
       <div class="copy-area"><span class="copy-status" role="status" aria-live="polite"></span><button class="copy-btn" type="button" data-copy="fotografia" title="Copiar código completo" aria-label="Copiar script de Fotografía"><span class="copy-icon" aria-hidden="true"></span><span class="sr-only">Copiar código</span></button></div></div>
       <pre tabindex="0" aria-label="Código Apex de Fotografía"><code id="code-fotografia">// Auditoria de solo lectura; copiar el bloque completo.
 String funcion=&#x27;FOTOGRAFIA&#x27;;
 String agente=&#x27;Xcaret Agentforce&#x27;;
+String linea=&#x27;==============================================&#x27;;
 List&lt;String&gt; permisos=new List&lt;String&gt;{
-    &#x27;COM_r3_fotos&#x27;
+  &#x27;COM_r3_fotos&#x27;
 };
 Map&lt;String,String&gt; apexRef = new Map&lt;String,String&gt;{
-    &#x27;COM_r3_fotos&#x27; =&gt; &#x27;NVCC_ResolverClasificacionCaso&#x27;
+  &#x27;COM_r3_fotos&#x27; =&gt; &#x27;NVCC_ResolverClasificacionCaso&#x27;
 };
 Map&lt;String,String&gt; flowRef = new Map&lt;String,String&gt;{
-    &#x27;COM_r3_fotos&#x27; =&gt; &#x27;nvcc_SimpleAction_Create_Case_Photos,nvcc_SimpleAction_Photos_Duplicate_Prevention&#x27;
+  &#x27;COM_r3_fotos&#x27; =&gt; &#x27;nvcc_SimpleAction_Create_Case_Photos,nvcc_SimpleAction_Photos_Duplicate_Prevention&#x27;
 };
 Organization org=[SELECT Name,IsSandbox FROM Organization LIMIT 1];
 String dominio=URL.getOrgDomainUrl().getHost();
 String ambiente=org.IsSandbox?&#x27;SANDBOX&#x27;:&#x27;PROD / NO SANDBOX&#x27;;
 if(org.IsSandbox &amp;&amp; dominio.toLowerCase().contains(&#x27;--fullcopy.&#x27;))
-    ambiente=&#x27;FULLCOPY (FC)&#x27;;
+  ambiente=&#x27;FULLCOPY (FC)&#x27;;
 String t=&#x27;[&#x27;+ambiente+&#x27; | &#x27;+funcion+&#x27;] &#x27;;
+System.debug(linea);
+System.debug(t+&#x27;📷 XCARET | AUDITORIA DE PERMISOS - FOTOGRAFIA&#x27;);
+System.debug(linea);
 System.debug(&#x27;🔵 &#x27;+t+&#x27;AMBIENTE: &#x27;+ambiente+&#x27; | DOMINIO: &#x27;+dominio);
 System.debug(&#x27;🔵 &#x27;+t+&#x27;ORG: &#x27;+org.Name+&#x27; | ID: &#x27;+UserInfo.getOrganizationId()+
-    &#x27; | FECHA: &#x27;+System.now()+&#x27; | USUARIO OBJETIVO: &#x27;+agente);
+  &#x27; | FECHA: &#x27;+System.now()+&#x27; | USUARIO OBJETIVO: &#x27;+agente);
 Map&lt;String,String&gt; resumen=new Map&lt;String,String&gt;();
 Integer totalA=0,totalF=0,totalO=0,totalC=0,totalR=0,totalE=0,totalX=0,totalU=0;
 for(PermissionSet p:[SELECT Id,Name,Label,PermissionsRunFlow FROM PermissionSet
-                     WHERE Name IN :permisos ORDER BY Name]){
-    Id pid=p.Id; String k=t+&#x27;[&#x27;+p.Name+&#x27;] &#x27;;
-    System.debug(&#x27;🟢 &#x27;+k+&#x27;PERMISSION SET ENCONTRADO: &#x27;+p.Label);
-    System.debug(&#x27;🔵 &#x27;+k+&#x27;RUN FLOW GENERAL: &#x27;+p.PermissionsRunFlow);
-    Set&lt;Id&gt; ai=new Set&lt;Id&gt;(), ar=new Set&lt;Id&gt;();
-    Set&lt;String&gt; fi=new Set&lt;String&gt;(), f15=new Set&lt;String&gt;(), fr=new Set&lt;String&gt;();
-    Set&lt;String&gt; vistosA=new Set&lt;String&gt;(), vistosF=new Set&lt;String&gt;();
-    Integer otros=0, inactivos=0, invalidas=0, noConf=0;
-    for(SetupEntityAccess e:[SELECT SetupEntityId,SetupEntityType
-                             FROM SetupEntityAccess WHERE ParentId=:pid]){
-        if(e.SetupEntityType==&#x27;ApexClass&#x27;) ai.add(e.SetupEntityId);
-        else if(e.SetupEntityType==&#x27;FlowDefinition&#x27;){
-            String s=String.valueOf(e.SetupEntityId);
-            fi.add(s); fi.add(s.left(15)); f15.add(s.left(15));
-        }else{
-            otros++;
-            System.debug(&#x27;🟡 &#x27;+k+&#x27;OTRO ACCESO | &#x27;+e.SetupEntityType+
-                &#x27; | ID: &#x27;+e.SetupEntityId+&#x27; | ASIGNADO: SI; REVISAR NOMBRE&#x27;);
-        }
+          WHERE Name IN :permisos ORDER BY Name]){
+  Id pid=p.Id; String k=t+&#x27;[&#x27;+p.Name+&#x27;] &#x27;;
+  System.debug(linea);
+  System.debug(t+&#x27;🔵 PERMISSION SET: &#x27;+p.Label);
+  System.debug(linea);
+  System.debug(&#x27;🟢 &#x27;+k+&#x27;API NAME: &#x27;+p.Name);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;ID: &#x27;+pid);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;RUN FLOW GENERAL: &#x27;+p.PermissionsRunFlow);
+  Set&lt;Id&gt; ai=new Set&lt;Id&gt;(), ar=new Set&lt;Id&gt;();
+  Set&lt;String&gt; fi=new Set&lt;String&gt;(), f15=new Set&lt;String&gt;(), fr=new Set&lt;String&gt;();
+  Set&lt;String&gt; vistosA=new Set&lt;String&gt;(), vistosF=new Set&lt;String&gt;();
+  Integer otros=0, inactivos=0, invalidas=0, noConf=0;
+  System.debug(linea);
+  System.debug(k+&#x27;🔎 INVENTARIO DE ACCESOS&#x27;);
+  System.debug(linea);
+  for(SetupEntityAccess e:[SELECT SetupEntityId,SetupEntityType
+              FROM SetupEntityAccess WHERE ParentId=:pid]){
+    if(e.SetupEntityType==&#x27;ApexClass&#x27;) ai.add(e.SetupEntityId);
+    else if(e.SetupEntityType==&#x27;FlowDefinition&#x27;){
+      String s=String.valueOf(e.SetupEntityId);
+      fi.add(s); fi.add(s.left(15)); f15.add(s.left(15));
+    }else{
+      otros++;
+      System.debug(&#x27;🟡 &#x27;+k+&#x27;OTRO ACCESO | &#x27;+e.SetupEntityType+
+        &#x27; | ID: &#x27;+e.SetupEntityId+&#x27; | ASIGNADO: SI; REVISAR NOMBRE&#x27;);
     }
-    for(ApexClass a:[SELECT Id,Name,IsValid FROM ApexClass
-                     WHERE Id IN :ai ORDER BY Name]){
-        ar.add(a.Id); vistosA.add(a.Name.toLowerCase());
-        if(!a.IsValid) invalidas++;
-        System.debug((a.IsValid?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;APEX | &#x27;+a.Name+
-            &#x27; | ASIGNADO: SI | CLASE VALIDA: &#x27;+a.IsValid);
+  }
+  System.debug(linea);
+  System.debug(k+&#x27;📦 APEX CLASS ACCESS&#x27;);
+  System.debug(linea);
+  for(ApexClass a:[SELECT Id,Name,IsValid FROM ApexClass
+          WHERE Id IN :ai ORDER BY Name]){
+    ar.add(a.Id); vistosA.add(a.Name.toLowerCase());
+    if(!a.IsValid) invalidas++;
+    System.debug((a.IsValid?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;APEX | &#x27;+a.Name+
+      &#x27; | ASIGNADO: SI | CLASE VALIDA: &#x27;+a.IsValid);
+  }
+  for(Id idA:ai) if(!ar.contains(idA))
+    System.debug(&#x27;🟡 &#x27;+k+&#x27;APEX | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idA);
+  System.debug(linea);
+  System.debug(k+&#x27;⚡ FLOW ACCESS&#x27;);
+  System.debug(linea);
+  if(!fi.isEmpty()) for(FlowDefinitionView f:[SELECT ApiName,DurableId,
+    ActiveVersionId FROM FlowDefinitionView WHERE DurableId IN :fi LIMIT 200]){
+    fr.add(f.DurableId.left(15)); vistosF.add(f.ApiName.toLowerCase());
+    Boolean activo=String.isNotBlank(f.ActiveVersionId);
+    if(!activo) inactivos++;
+    System.debug((activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+f.ApiName+
+      &#x27; | ASIGNADO: SI | ESTADO: &#x27;+(activo?&#x27;ACTIVO&#x27;:&#x27;INACTIVO&#x27;));
+  }
+  for(String idF:f15) if(!fr.contains(idF))
+    System.debug(&#x27;🟡 &#x27;+k+&#x27;FLOW | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idF);
+  System.debug(linea);
+  System.debug(k+&#x27;🔎 COMPONENTES DE REFERENCIA NO CONFIRMADOS&#x27;);
+  System.debug(linea);
+  if(apexRef.containsKey(p.Name)) for(String n:apexRef.get(p.Name).split(&#x27;,&#x27;)){
+    if(!vistosA.contains(n.toLowerCase())){
+      noConf++;
+      System.debug((ar.size()==ai.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;APEX | &#x27;+n+
+        &#x27; | ACCESO DE REFERENCIA NO CONFIRMADO&#x27;);
     }
-    for(Id idA:ai) if(!ar.contains(idA))
-        System.debug(&#x27;🟡 &#x27;+k+&#x27;APEX | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idA);
-    if(!fi.isEmpty()) for(FlowDefinitionView f:[SELECT ApiName,DurableId,
-        ActiveVersionId FROM FlowDefinitionView WHERE DurableId IN :fi LIMIT 200]){
-        fr.add(f.DurableId.left(15)); vistosF.add(f.ApiName.toLowerCase());
-        Boolean activo=String.isNotBlank(f.ActiveVersionId);
-        if(!activo) inactivos++;
-        System.debug((activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+f.ApiName+
-            &#x27; | ASIGNADO: SI | VERSION ACTIVA: &#x27;+activo);
+  }
+  if(flowRef.containsKey(p.Name)) for(String n:flowRef.get(p.Name).split(&#x27;,&#x27;)){
+    if(!vistosF.contains(n.toLowerCase())){
+      noConf++;
+      System.debug((fr.size()==f15.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+n+
+        &#x27; | ACCESO DE REFERENCIA NO CONFIRMADO&#x27;);
     }
-    for(String idF:f15) if(!fr.contains(idF))
-        System.debug(&#x27;🟡 &#x27;+k+&#x27;FLOW | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idF);
-    if(apexRef.containsKey(p.Name)) for(String n:apexRef.get(p.Name).split(&#x27;,&#x27;)){
-        if(!vistosA.contains(n.toLowerCase())){
-            noConf++;
-            System.debug((ar.size()==ai.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;APEX | &#x27;+n+
-                &#x27; | ACCESO DE REFERENCIA HISTORICA NO CONFIRMADO&#x27;);
-        }
+  }
+  System.debug(linea);
+  System.debug(k+&#x27;📁 OBJECT PERMISSIONS&#x27;);
+  System.debug(linea);
+  Set&lt;String&gt; va=new Set&lt;String&gt;();
+  Integer o=0,c=0,r=0,ed=0,soloLectura=0,lecturaEdicion=0;
+  for(ObjectPermissions z:[SELECT SobjectType,PermissionsRead,PermissionsCreate,
+    PermissionsEdit,PermissionsDelete,PermissionsViewAllFields,
+    PermissionsViewAllRecords,PermissionsModifyAllRecords
+    FROM ObjectPermissions WHERE ParentId=:pid ORDER BY SobjectType]){
+    o++; if(z.PermissionsViewAllFields) va.add(z.SobjectType);
+    System.debug(&#x27;🔵 &#x27;+k+&#x27;OBJETO | &#x27;+z.SobjectType+&#x27; | READ: &#x27;+z.PermissionsRead+
+      &#x27; | CREATE: &#x27;+z.PermissionsCreate+&#x27; | EDIT: &#x27;+z.PermissionsEdit+
+      &#x27; | DELETE: &#x27;+z.PermissionsDelete+&#x27; | VIEW ALL FIELDS: &#x27;+
+      z.PermissionsViewAllFields+&#x27; | VIEW ALL RECORDS: &#x27;+z.PermissionsViewAllRecords+
+      &#x27; | MODIFY ALL RECORDS: &#x27;+z.PermissionsModifyAllRecords);
+  }
+  System.debug(linea);
+  System.debug(k+&#x27;🔐 FIELD LEVEL SECURITY&#x27;);
+  System.debug(linea);
+  Map&lt;String,Integer&gt; porObj=new Map&lt;String,Integer&gt;();
+  for(FieldPermissions f:[SELECT SobjectType,Field,PermissionsRead,PermissionsEdit
+              FROM FieldPermissions WHERE ParentId=:pid
+              ORDER BY SobjectType,Field]){
+    c++; if(f.PermissionsRead) r++; if(f.PermissionsEdit) ed++;
+    if(f.PermissionsRead &amp;&amp; !f.PermissionsEdit) soloLectura++;
+    if(f.PermissionsRead &amp;&amp; f.PermissionsEdit) lecturaEdicion++;
+    String s=f.SobjectType;
+    porObj.put(s,(porObj.containsKey(s)?porObj.get(s):0)+1);
+    System.debug((f.PermissionsRead?&#x27;🟢 &#x27;:&#x27;🔵 &#x27;)+k+&#x27;CAMPO | &#x27;+f.Field+
+      &#x27; | READ: &#x27;+(f.PermissionsRead?&#x27;SI&#x27;:&#x27;NO&#x27;)+&#x27; | EDIT: &#x27;+(f.PermissionsEdit?&#x27;SI&#x27;:&#x27;NO&#x27;)+
+      &#x27; | VIEW ALL FIELDS: &#x27;+va.contains(s));
+  }
+  System.debug(&#x27;----------------------------------------------&#x27;);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;TOTAL CAMPOS: &#x27;+c);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;SOLO LECTURA: &#x27;+soloLectura);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;LECTURA Y EDICION: &#x27;+lecturaEdicion);
+  List&lt;String&gt; objs=new List&lt;String&gt;(porObj.keySet()); objs.sort();
+  for(String s:objs) System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS POR OBJETO | &#x27;+s+&#x27; | &#x27;+porObj.get(s));
+  System.debug(linea);
+  System.debug(k+&#x27;👤 USUARIOS CON PERMISSION SET ASIGNADO&#x27;);
+  System.debug(linea);
+  List&lt;PermissionSetAssignment&gt; u=[SELECT Assignee.Name,Assignee.IsActive
+    FROM PermissionSetAssignment WHERE PermissionSetId=:pid
+    AND PermissionSetGroupId=null ORDER BY Assignee.Name];
+  Boolean activo=false, asignadoAgente=false;
+  for(PermissionSetAssignment a:u){
+    System.debug((a.Assignee.IsActive?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+a.Assignee.Name+
+      &#x27; | &#x27;+(a.Assignee.IsActive?&#x27;ACTIVO&#x27;:&#x27;INACTIVO&#x27;));
+    if(a.Assignee.Name==agente){
+      asignadoAgente=true; if(a.Assignee.IsActive) activo=true;
     }
-    if(flowRef.containsKey(p.Name)) for(String n:flowRef.get(p.Name).split(&#x27;,&#x27;)){
-        if(!vistosF.contains(n.toLowerCase())){
-            noConf++;
-            System.debug((fr.size()==f15.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+n+
-                &#x27; | ACCESO DE REFERENCIA HISTORICA NO CONFIRMADO&#x27;);
-        }
-    }
-    Set&lt;String&gt; va=new Set&lt;String&gt;();
-    Integer o=0,c=0,r=0,ed=0;
-    for(ObjectPermissions z:[SELECT SobjectType,PermissionsRead,PermissionsCreate,
-        PermissionsEdit,PermissionsDelete,PermissionsViewAllFields,
-        PermissionsViewAllRecords,PermissionsModifyAllRecords
-        FROM ObjectPermissions WHERE ParentId=:pid ORDER BY SobjectType]){
-        o++; if(z.PermissionsViewAllFields) va.add(z.SobjectType);
-        System.debug(&#x27;🔵 &#x27;+k+&#x27;OBJETO | &#x27;+z.SobjectType+&#x27; | READ: &#x27;+z.PermissionsRead+
-            &#x27; | CREATE: &#x27;+z.PermissionsCreate+&#x27; | EDIT: &#x27;+z.PermissionsEdit+
-            &#x27; | DELETE: &#x27;+z.PermissionsDelete+&#x27; | VIEW ALL FIELDS: &#x27;+
-            z.PermissionsViewAllFields+&#x27; | VIEW ALL RECORDS: &#x27;+z.PermissionsViewAllRecords+
-            &#x27; | MODIFY ALL RECORDS: &#x27;+z.PermissionsModifyAllRecords);
-    }
-    Map&lt;String,Integer&gt; porObj=new Map&lt;String,Integer&gt;();
-    for(FieldPermissions f:[SELECT SobjectType,Field,PermissionsRead,PermissionsEdit
-                            FROM FieldPermissions WHERE ParentId=:pid
-                            ORDER BY SobjectType,Field]){
-        c++; if(f.PermissionsRead) r++; if(f.PermissionsEdit) ed++;
-        String s=f.SobjectType;
-        porObj.put(s,(porObj.containsKey(s)?porObj.get(s):0)+1);
-        System.debug((f.PermissionsRead?&#x27;🟢 &#x27;:&#x27;🔵 &#x27;)+k+&#x27;CAMPO | &#x27;+f.Field+
-            &#x27; | READ: &#x27;+f.PermissionsRead+&#x27; | EDIT: &#x27;+f.PermissionsEdit+
-            &#x27; | VIEW ALL FIELDS: &#x27;+va.contains(s));
-    }
-    List&lt;String&gt; objs=new List&lt;String&gt;(porObj.keySet()); objs.sort();
-    for(String s:objs) System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS POR OBJETO | &#x27;+s+&#x27; | &#x27;+porObj.get(s));
-    List&lt;PermissionSetAssignment&gt; u=[SELECT Assignee.Name,Assignee.IsActive
-        FROM PermissionSetAssignment WHERE PermissionSetId=:pid
-        AND PermissionSetGroupId=null AND Assignee.Name=:agente];
-    Boolean activo=false;
-    for(PermissionSetAssignment a:u) if(a.Assignee.IsActive) activo=true;
-    if(activo) totalU++;
-    String asign=u.isEmpty()?&#x27;NO ASIGNADO DIRECTAMENTE&#x27;:
-        activo?&#x27;ASIGNADO DIRECTAMENTE - ACTIVO&#x27;:&#x27;ASIGNADO DIRECTAMENTE - INACTIVO&#x27;;
-    System.debug((u.isEmpty()?&#x27;🔴 &#x27;:activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+agente+&#x27; | &#x27;+asign);
-    totalA+=ai.size(); totalF+=f15.size(); totalO+=o; totalC+=c;
-    totalR+=r; totalE+=ed; totalX+=otros;
-    resumen.put(p.Name,&#x27;APEX: &#x27;+ai.size()+&#x27; | FLOWS: &#x27;+f15.size()+
-        &#x27; | OBJETOS: &#x27;+o+&#x27; | CAMPOS: &#x27;+c+&#x27; | READ: &#x27;+r+&#x27; | EDIT: &#x27;+ed+
-        &#x27; | OTROS: &#x27;+otros+&#x27; | TOTAL: &#x27;+(ai.size()+f15.size()+o+c+otros)+
-        &#x27; | REFERENCIA NO CONFIRMADA: &#x27;+noConf+&#x27; | FLOWS INACTIVOS: &#x27;+inactivos+
-        &#x27; | APEX INVALIDAS: &#x27;+invalidas+&#x27; | SIN NOMBRE: &#x27;+
-        (ai.size()-ar.size()+f15.size()-fr.size())+&#x27; | &#x27;+asign);
+  }
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;TOTAL USUARIOS ASIGNADOS: &#x27;+u.size());
+  if(activo) totalU++;
+  String asign=!asignadoAgente?&#x27;NO ASIGNADO DIRECTAMENTE&#x27;:
+    activo?&#x27;ASIGNADO DIRECTAMENTE - ACTIVO&#x27;:&#x27;ASIGNADO DIRECTAMENTE - INACTIVO&#x27;;
+  System.debug((!asignadoAgente?&#x27;🔴 &#x27;:activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+agente+&#x27; | &#x27;+asign);
+  totalA+=ai.size(); totalF+=f15.size(); totalO+=o; totalC+=c;
+  totalR+=r; totalE+=ed; totalX+=otros;
+  System.debug(linea);
+  System.debug(k+&#x27;📊 RESUMEN GENERAL DE PERMISOS&#x27;);
+  System.debug(linea);
+  Integer total=ai.size()+f15.size()+c;
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;REFERENCIA: PDF 16/12/2026&#x27;);
+  System.debug((ai.size()==1?&#x27;🟢 &#x27;:ai.size()&lt;1?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;APEX CLASSES: &#x27;+ai.size()+&#x27; / 1&#x27;);
+  System.debug((f15.size()==2?&#x27;🟢 &#x27;:f15.size()&lt;2?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOWS: &#x27;+f15.size()+&#x27; / 2&#x27;);
+  System.debug((c==155?&#x27;🟢 &#x27;:c&lt;155?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FIELD PERMISSIONS: &#x27;+c+&#x27; / 155&#x27;);
+  System.debug((total==158?&#x27;🟢 &#x27;:total&lt;158?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;TOTAL APEX + FLOW + CAMPOS: &#x27;+total+&#x27; / 158&#x27;);
+  Boolean cantidadesOK=ai.size()==1 &amp;&amp; f15.size()==2 &amp;&amp; c==155;
+  System.debug((cantidadesOK?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+(cantidadesOK?&#x27;CANTIDADES COINCIDENTES CON REFERENCIA&#x27;:&#x27;DIFERENCIAS EN CANTIDADES DE REFERENCIA&#x27;));
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;OBJETOS: &#x27;+o);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;OTROS ACCESOS: &#x27;+otros);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;TOTAL ENTRADAS CONSULTADAS: &#x27;+(ai.size()+f15.size()+o+c+otros));
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS CON LECTURA: &#x27;+r);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS CON EDICION: &#x27;+ed);
+  System.debug((noConf==0?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;REFERENCIAS NO CONFIRMADAS: &#x27;+noConf);
+  System.debug((inactivos==0?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOWS INACTIVOS: &#x27;+inactivos);
+  System.debug((invalidas==0?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;APEX INVALIDAS: &#x27;+invalidas);
+  Integer sinNombre=ai.size()-ar.size()+f15.size()-fr.size();
+  System.debug((sinNombre==0?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;ACCESOS SIN NOMBRE: &#x27;+sinNombre);
+  System.debug((activo?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;XCARET AGENTFORCE: &#x27;+asign);
+  resumen.put(p.Name,&#x27;APEX: &#x27;+ai.size()+&#x27; | FLOWS: &#x27;+f15.size()+&#x27; | OBJETOS: &#x27;+o+
+    &#x27; | CAMPOS: &#x27;+c+&#x27; | LECTURA: &#x27;+r+&#x27; | EDICION: &#x27;+ed+&#x27; | &#x27;+asign);
 }
-System.debug(&#x27;🔵 &#x27;+t+&#x27;========= RESUMEN GENERAL =========&#x27;);
+System.debug(linea);
+System.debug(t+&#x27;🏁 RESULTADO FINAL - FOTOGRAFIA&#x27;);
+System.debug(linea);
 for(String n:permisos) System.debug((resumen.containsKey(n)?&#x27;🔵 &#x27;:&#x27;🔴 &#x27;)+t+
-    &#x27;[&#x27;+n+&#x27;] &#x27;+(resumen.containsKey(n)?resumen.get(n):&#x27;PERMISSION SET NO ENCONTRADO&#x27;));
+  &#x27;[&#x27;+n+&#x27;] &#x27;+(resumen.containsKey(n)?resumen.get(n):&#x27;PERMISSION SET NO ENCONTRADO&#x27;));
 System.debug(&#x27;🔵 &#x27;+t+&#x27;TOTALES | SETS: &#x27;+resumen.size()+&#x27;/&#x27;+permisos.size()+
-    &#x27; | SETS ASIGNADOS ACTIVOS: &#x27;+totalU+&#x27; | APEX: &#x27;+totalA+&#x27; | FLOWS: &#x27;+totalF+
-    &#x27; | OBJETOS: &#x27;+totalO+&#x27; | CAMPOS: &#x27;+totalC+&#x27; | READ: &#x27;+totalR+
-    &#x27; | EDIT: &#x27;+totalE+&#x27; | OTROS: &#x27;+totalX+
-    &#x27; | ENTRADAS: &#x27;+(totalA+totalF+totalO+totalC+totalX));
+  &#x27; | SETS ASIGNADOS ACTIVOS: &#x27;+totalU+&#x27; | APEX: &#x27;+totalA+&#x27; | FLOWS: &#x27;+totalF+
+  &#x27; | OBJETOS: &#x27;+totalO+&#x27; | CAMPOS: &#x27;+totalC+&#x27; | READ: &#x27;+totalR+
+  &#x27; | EDIT: &#x27;+totalE+&#x27; | OTROS: &#x27;+totalX+
+  &#x27; | ENTRADAS: &#x27;+(totalA+totalF+totalO+totalC+totalX));
 System.debug(&#x27;🔵 &#x27;+t+&#x27;FIN DE AUDITORIA&#x27;);
+System.debug(linea);
 </code></pre>
       <div class="code-footer">El botón copia todo el script, incluso las líneas que no están visibles.</div>
-    </div></section><section class="section audit" id="afi"><h2>AFI</h2><p class=""><strong>Subagente / alcance:</strong> Atiende consultas de información, incluidas las relacionadas con gastronomía.</p><div class="permission"><span>Permission Set</span><div><code>COM_r3_afi</code></div></div><p class=""><strong>Qué hace el script:</strong> Comprueba los accesos de AFI a sus clases de validación, flows y datos.</p><p class=""><strong>Qué revisar al terminar:</strong> el bloque RESUMEN GENERAL muestra los nombres de los permisos, las cantidades de clases, flows, objetos y campos, los permisos de lectura/edición y la asignación directa al usuario. Comparar el mismo bloque y el detalle de FC y PROD.</p><div class="code-window" data-script="afi">
-      <div class="code-toolbar"><div><span class="code-file">AFI.apex</span><span class="code-meta">Apex · 132 líneas</span></div>
+    </div></section><section class="section audit" id="afi"><h2>AFI</h2><p class=""><strong>Subagente / alcance:</strong> Atiende consultas de información, incluidas las relacionadas con gastronomía.</p><div class="permission"><span>Permission Set</span><div><code>COM_r3_afi</code></div></div><p class=""><strong>Qué hace el script:</strong> Comprueba los accesos de AFI a sus clases de validación, flows y datos.</p><p class=""><strong>Qué revisar al terminar:</strong> el bloque RESUMEN GENERAL DE PERMISOS muestra los nombres de los permisos, las cantidades de clases, flows, objetos y campos, los permisos de lectura/edición y la asignación directa al usuario. Comparar el mismo bloque y el detalle de FC y PROD.</p><div class="code-window" data-script="afi">
+      <div class="code-toolbar"><div><span class="code-file">AFI.apex</span><span class="code-meta">Apex · 195 líneas</span></div>
       <div class="copy-area"><span class="copy-status" role="status" aria-live="polite"></span><button class="copy-btn" type="button" data-copy="afi" title="Copiar código completo" aria-label="Copiar script de AFI"><span class="copy-icon" aria-hidden="true"></span><span class="sr-only">Copiar código</span></button></div></div>
       <pre tabindex="0" aria-label="Código Apex de AFI"><code id="code-afi">// Auditoria de solo lectura; copiar el bloque completo.
 String funcion=&#x27;AFI&#x27;;
 String agente=&#x27;Xcaret Agentforce&#x27;;
+String linea=&#x27;==============================================&#x27;;
 List&lt;String&gt; permisos=new List&lt;String&gt;{
-    &#x27;COM_r3_afi&#x27;
+  &#x27;COM_r3_afi&#x27;
 };
 Map&lt;String,String&gt; apexRef = new Map&lt;String,String&gt;{
-    &#x27;COM_r3_afi&#x27; =&gt; &#x27;NVCC_ListarRestaurantes,NVCC_ListarRestaurantesTest,NVCC_ValidarGastronomiaCerrado,&#x27; +
-        &#x27;NVCC_ValidarGastronomiaCerradoTest&#x27;
+  &#x27;COM_r3_afi&#x27; =&gt; &#x27;NVCC_ListarRestaurantes,NVCC_ListarRestaurantesTest,NVCC_ValidarGastronomiaCerrado,&#x27; +
+    &#x27;NVCC_ValidarGastronomiaCerradoTest&#x27;
 };
 Map&lt;String,String&gt; flowRef = new Map&lt;String,String&gt;{
-    &#x27;COM_r3_afi&#x27; =&gt; &#x27;nvcc_SimpleAction_GetCustomerCRMSummary,nvcc_SimpleAction_PersistDiscoverySnapshot,nvcc_simpleAction_ResumenTrazabilidad,&#x27; +
-        &#x27;nvcc_SimpleAction_SaveRecurrentInsights&#x27;
+  &#x27;COM_r3_afi&#x27; =&gt; &#x27;nvcc_SimpleAction_GetCustomerCRMSummary,nvcc_SimpleAction_PersistDiscoverySnapshot,nvcc_simpleAction_ResumenTrazabilidad,&#x27; +
+    &#x27;nvcc_SimpleAction_SaveRecurrentInsights&#x27;
 };
 Organization org=[SELECT Name,IsSandbox FROM Organization LIMIT 1];
 String dominio=URL.getOrgDomainUrl().getHost();
 String ambiente=org.IsSandbox?&#x27;SANDBOX&#x27;:&#x27;PROD / NO SANDBOX&#x27;;
 if(org.IsSandbox &amp;&amp; dominio.toLowerCase().contains(&#x27;--fullcopy.&#x27;))
-    ambiente=&#x27;FULLCOPY (FC)&#x27;;
+  ambiente=&#x27;FULLCOPY (FC)&#x27;;
 String t=&#x27;[&#x27;+ambiente+&#x27; | &#x27;+funcion+&#x27;] &#x27;;
+System.debug(linea);
+System.debug(t+&#x27;ℹ️ XCARET | AUDITORIA DE PERMISOS - AFI&#x27;);
+System.debug(linea);
 System.debug(&#x27;🔵 &#x27;+t+&#x27;AMBIENTE: &#x27;+ambiente+&#x27; | DOMINIO: &#x27;+dominio);
 System.debug(&#x27;🔵 &#x27;+t+&#x27;ORG: &#x27;+org.Name+&#x27; | ID: &#x27;+UserInfo.getOrganizationId()+
-    &#x27; | FECHA: &#x27;+System.now()+&#x27; | USUARIO OBJETIVO: &#x27;+agente);
+  &#x27; | FECHA: &#x27;+System.now()+&#x27; | USUARIO OBJETIVO: &#x27;+agente);
 Map&lt;String,String&gt; resumen=new Map&lt;String,String&gt;();
 Integer totalA=0,totalF=0,totalO=0,totalC=0,totalR=0,totalE=0,totalX=0,totalU=0;
 for(PermissionSet p:[SELECT Id,Name,Label,PermissionsRunFlow FROM PermissionSet
-                     WHERE Name IN :permisos ORDER BY Name]){
-    Id pid=p.Id; String k=t+&#x27;[&#x27;+p.Name+&#x27;] &#x27;;
-    System.debug(&#x27;🟢 &#x27;+k+&#x27;PERMISSION SET ENCONTRADO: &#x27;+p.Label);
-    System.debug(&#x27;🔵 &#x27;+k+&#x27;RUN FLOW GENERAL: &#x27;+p.PermissionsRunFlow);
-    Set&lt;Id&gt; ai=new Set&lt;Id&gt;(), ar=new Set&lt;Id&gt;();
-    Set&lt;String&gt; fi=new Set&lt;String&gt;(), f15=new Set&lt;String&gt;(), fr=new Set&lt;String&gt;();
-    Set&lt;String&gt; vistosA=new Set&lt;String&gt;(), vistosF=new Set&lt;String&gt;();
-    Integer otros=0, inactivos=0, invalidas=0, noConf=0;
-    for(SetupEntityAccess e:[SELECT SetupEntityId,SetupEntityType
-                             FROM SetupEntityAccess WHERE ParentId=:pid]){
-        if(e.SetupEntityType==&#x27;ApexClass&#x27;) ai.add(e.SetupEntityId);
-        else if(e.SetupEntityType==&#x27;FlowDefinition&#x27;){
-            String s=String.valueOf(e.SetupEntityId);
-            fi.add(s); fi.add(s.left(15)); f15.add(s.left(15));
-        }else{
-            otros++;
-            System.debug(&#x27;🟡 &#x27;+k+&#x27;OTRO ACCESO | &#x27;+e.SetupEntityType+
-                &#x27; | ID: &#x27;+e.SetupEntityId+&#x27; | ASIGNADO: SI; REVISAR NOMBRE&#x27;);
-        }
+          WHERE Name IN :permisos ORDER BY Name]){
+  Id pid=p.Id; String k=t+&#x27;[&#x27;+p.Name+&#x27;] &#x27;;
+  System.debug(linea);
+  System.debug(t+&#x27;🔵 PERMISSION SET: &#x27;+p.Label);
+  System.debug(linea);
+  System.debug(&#x27;🟢 &#x27;+k+&#x27;API NAME: &#x27;+p.Name);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;ID: &#x27;+pid);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;RUN FLOW GENERAL: &#x27;+p.PermissionsRunFlow);
+  Set&lt;Id&gt; ai=new Set&lt;Id&gt;(), ar=new Set&lt;Id&gt;();
+  Set&lt;String&gt; fi=new Set&lt;String&gt;(), f15=new Set&lt;String&gt;(), fr=new Set&lt;String&gt;();
+  Set&lt;String&gt; vistosA=new Set&lt;String&gt;(), vistosF=new Set&lt;String&gt;();
+  Integer otros=0, inactivos=0, invalidas=0, noConf=0;
+  System.debug(linea);
+  System.debug(k+&#x27;🔎 INVENTARIO DE ACCESOS&#x27;);
+  System.debug(linea);
+  for(SetupEntityAccess e:[SELECT SetupEntityId,SetupEntityType
+              FROM SetupEntityAccess WHERE ParentId=:pid]){
+    if(e.SetupEntityType==&#x27;ApexClass&#x27;) ai.add(e.SetupEntityId);
+    else if(e.SetupEntityType==&#x27;FlowDefinition&#x27;){
+      String s=String.valueOf(e.SetupEntityId);
+      fi.add(s); fi.add(s.left(15)); f15.add(s.left(15));
+    }else{
+      otros++;
+      System.debug(&#x27;🟡 &#x27;+k+&#x27;OTRO ACCESO | &#x27;+e.SetupEntityType+
+        &#x27; | ID: &#x27;+e.SetupEntityId+&#x27; | ASIGNADO: SI; REVISAR NOMBRE&#x27;);
     }
-    for(ApexClass a:[SELECT Id,Name,IsValid FROM ApexClass
-                     WHERE Id IN :ai ORDER BY Name]){
-        ar.add(a.Id); vistosA.add(a.Name.toLowerCase());
-        if(!a.IsValid) invalidas++;
-        System.debug((a.IsValid?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;APEX | &#x27;+a.Name+
-            &#x27; | ASIGNADO: SI | CLASE VALIDA: &#x27;+a.IsValid);
+  }
+  System.debug(linea);
+  System.debug(k+&#x27;📦 APEX CLASS ACCESS&#x27;);
+  System.debug(linea);
+  for(ApexClass a:[SELECT Id,Name,IsValid FROM ApexClass
+          WHERE Id IN :ai ORDER BY Name]){
+    ar.add(a.Id); vistosA.add(a.Name.toLowerCase());
+    if(!a.IsValid) invalidas++;
+    System.debug((a.IsValid?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;APEX | &#x27;+a.Name+
+      &#x27; | ASIGNADO: SI | CLASE VALIDA: &#x27;+a.IsValid);
+  }
+  for(Id idA:ai) if(!ar.contains(idA))
+    System.debug(&#x27;🟡 &#x27;+k+&#x27;APEX | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idA);
+  System.debug(linea);
+  System.debug(k+&#x27;⚡ FLOW ACCESS&#x27;);
+  System.debug(linea);
+  if(!fi.isEmpty()) for(FlowDefinitionView f:[SELECT ApiName,DurableId,
+    ActiveVersionId FROM FlowDefinitionView WHERE DurableId IN :fi LIMIT 200]){
+    fr.add(f.DurableId.left(15)); vistosF.add(f.ApiName.toLowerCase());
+    Boolean activo=String.isNotBlank(f.ActiveVersionId);
+    if(!activo) inactivos++;
+    System.debug((activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+f.ApiName+
+      &#x27; | ASIGNADO: SI | ESTADO: &#x27;+(activo?&#x27;ACTIVO&#x27;:&#x27;INACTIVO&#x27;));
+  }
+  for(String idF:f15) if(!fr.contains(idF))
+    System.debug(&#x27;🟡 &#x27;+k+&#x27;FLOW | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idF);
+  System.debug(linea);
+  System.debug(k+&#x27;🔎 COMPONENTES DE REFERENCIA NO CONFIRMADOS&#x27;);
+  System.debug(linea);
+  if(apexRef.containsKey(p.Name)) for(String n:apexRef.get(p.Name).split(&#x27;,&#x27;)){
+    if(!vistosA.contains(n.toLowerCase())){
+      noConf++;
+      System.debug((ar.size()==ai.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;APEX | &#x27;+n+
+        &#x27; | ACCESO DE REFERENCIA NO CONFIRMADO&#x27;);
     }
-    for(Id idA:ai) if(!ar.contains(idA))
-        System.debug(&#x27;🟡 &#x27;+k+&#x27;APEX | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idA);
-    if(!fi.isEmpty()) for(FlowDefinitionView f:[SELECT ApiName,DurableId,
-        ActiveVersionId FROM FlowDefinitionView WHERE DurableId IN :fi LIMIT 200]){
-        fr.add(f.DurableId.left(15)); vistosF.add(f.ApiName.toLowerCase());
-        Boolean activo=String.isNotBlank(f.ActiveVersionId);
-        if(!activo) inactivos++;
-        System.debug((activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+f.ApiName+
-            &#x27; | ASIGNADO: SI | VERSION ACTIVA: &#x27;+activo);
+  }
+  if(flowRef.containsKey(p.Name)) for(String n:flowRef.get(p.Name).split(&#x27;,&#x27;)){
+    if(!vistosF.contains(n.toLowerCase())){
+      noConf++;
+      System.debug((fr.size()==f15.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+n+
+        &#x27; | ACCESO DE REFERENCIA NO CONFIRMADO&#x27;);
     }
-    for(String idF:f15) if(!fr.contains(idF))
-        System.debug(&#x27;🟡 &#x27;+k+&#x27;FLOW | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idF);
-    if(apexRef.containsKey(p.Name)) for(String n:apexRef.get(p.Name).split(&#x27;,&#x27;)){
-        if(!vistosA.contains(n.toLowerCase())){
-            noConf++;
-            System.debug((ar.size()==ai.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;APEX | &#x27;+n+
-                &#x27; | ACCESO DE REFERENCIA HISTORICA NO CONFIRMADO&#x27;);
-        }
+  }
+  System.debug(linea);
+  System.debug(k+&#x27;📁 OBJECT PERMISSIONS&#x27;);
+  System.debug(linea);
+  Set&lt;String&gt; va=new Set&lt;String&gt;();
+  Integer o=0,c=0,r=0,ed=0,soloLectura=0,lecturaEdicion=0;
+  for(ObjectPermissions z:[SELECT SobjectType,PermissionsRead,PermissionsCreate,
+    PermissionsEdit,PermissionsDelete,PermissionsViewAllFields,
+    PermissionsViewAllRecords,PermissionsModifyAllRecords
+    FROM ObjectPermissions WHERE ParentId=:pid ORDER BY SobjectType]){
+    o++; if(z.PermissionsViewAllFields) va.add(z.SobjectType);
+    System.debug(&#x27;🔵 &#x27;+k+&#x27;OBJETO | &#x27;+z.SobjectType+&#x27; | READ: &#x27;+z.PermissionsRead+
+      &#x27; | CREATE: &#x27;+z.PermissionsCreate+&#x27; | EDIT: &#x27;+z.PermissionsEdit+
+      &#x27; | DELETE: &#x27;+z.PermissionsDelete+&#x27; | VIEW ALL FIELDS: &#x27;+
+      z.PermissionsViewAllFields+&#x27; | VIEW ALL RECORDS: &#x27;+z.PermissionsViewAllRecords+
+      &#x27; | MODIFY ALL RECORDS: &#x27;+z.PermissionsModifyAllRecords);
+  }
+  System.debug(linea);
+  System.debug(k+&#x27;🔐 FIELD LEVEL SECURITY&#x27;);
+  System.debug(linea);
+  Map&lt;String,Integer&gt; porObj=new Map&lt;String,Integer&gt;();
+  for(FieldPermissions f:[SELECT SobjectType,Field,PermissionsRead,PermissionsEdit
+              FROM FieldPermissions WHERE ParentId=:pid
+              ORDER BY SobjectType,Field]){
+    c++; if(f.PermissionsRead) r++; if(f.PermissionsEdit) ed++;
+    if(f.PermissionsRead &amp;&amp; !f.PermissionsEdit) soloLectura++;
+    if(f.PermissionsRead &amp;&amp; f.PermissionsEdit) lecturaEdicion++;
+    String s=f.SobjectType;
+    porObj.put(s,(porObj.containsKey(s)?porObj.get(s):0)+1);
+    System.debug((f.PermissionsRead?&#x27;🟢 &#x27;:&#x27;🔵 &#x27;)+k+&#x27;CAMPO | &#x27;+f.Field+
+      &#x27; | READ: &#x27;+(f.PermissionsRead?&#x27;SI&#x27;:&#x27;NO&#x27;)+&#x27; | EDIT: &#x27;+(f.PermissionsEdit?&#x27;SI&#x27;:&#x27;NO&#x27;)+
+      &#x27; | VIEW ALL FIELDS: &#x27;+va.contains(s));
+  }
+  System.debug(&#x27;----------------------------------------------&#x27;);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;TOTAL CAMPOS: &#x27;+c);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;SOLO LECTURA: &#x27;+soloLectura);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;LECTURA Y EDICION: &#x27;+lecturaEdicion);
+  List&lt;String&gt; objs=new List&lt;String&gt;(porObj.keySet()); objs.sort();
+  for(String s:objs) System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS POR OBJETO | &#x27;+s+&#x27; | &#x27;+porObj.get(s));
+  System.debug(linea);
+  System.debug(k+&#x27;👤 USUARIOS CON PERMISSION SET ASIGNADO&#x27;);
+  System.debug(linea);
+  List&lt;PermissionSetAssignment&gt; u=[SELECT Assignee.Name,Assignee.IsActive
+    FROM PermissionSetAssignment WHERE PermissionSetId=:pid
+    AND PermissionSetGroupId=null ORDER BY Assignee.Name];
+  Boolean activo=false, asignadoAgente=false;
+  for(PermissionSetAssignment a:u){
+    System.debug((a.Assignee.IsActive?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+a.Assignee.Name+
+      &#x27; | &#x27;+(a.Assignee.IsActive?&#x27;ACTIVO&#x27;:&#x27;INACTIVO&#x27;));
+    if(a.Assignee.Name==agente){
+      asignadoAgente=true; if(a.Assignee.IsActive) activo=true;
     }
-    if(flowRef.containsKey(p.Name)) for(String n:flowRef.get(p.Name).split(&#x27;,&#x27;)){
-        if(!vistosF.contains(n.toLowerCase())){
-            noConf++;
-            System.debug((fr.size()==f15.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+n+
-                &#x27; | ACCESO DE REFERENCIA HISTORICA NO CONFIRMADO&#x27;);
-        }
-    }
-    Set&lt;String&gt; va=new Set&lt;String&gt;();
-    Integer o=0,c=0,r=0,ed=0;
-    for(ObjectPermissions z:[SELECT SobjectType,PermissionsRead,PermissionsCreate,
-        PermissionsEdit,PermissionsDelete,PermissionsViewAllFields,
-        PermissionsViewAllRecords,PermissionsModifyAllRecords
-        FROM ObjectPermissions WHERE ParentId=:pid ORDER BY SobjectType]){
-        o++; if(z.PermissionsViewAllFields) va.add(z.SobjectType);
-        System.debug(&#x27;🔵 &#x27;+k+&#x27;OBJETO | &#x27;+z.SobjectType+&#x27; | READ: &#x27;+z.PermissionsRead+
-            &#x27; | CREATE: &#x27;+z.PermissionsCreate+&#x27; | EDIT: &#x27;+z.PermissionsEdit+
-            &#x27; | DELETE: &#x27;+z.PermissionsDelete+&#x27; | VIEW ALL FIELDS: &#x27;+
-            z.PermissionsViewAllFields+&#x27; | VIEW ALL RECORDS: &#x27;+z.PermissionsViewAllRecords+
-            &#x27; | MODIFY ALL RECORDS: &#x27;+z.PermissionsModifyAllRecords);
-    }
-    Map&lt;String,Integer&gt; porObj=new Map&lt;String,Integer&gt;();
-    for(FieldPermissions f:[SELECT SobjectType,Field,PermissionsRead,PermissionsEdit
-                            FROM FieldPermissions WHERE ParentId=:pid
-                            ORDER BY SobjectType,Field]){
-        c++; if(f.PermissionsRead) r++; if(f.PermissionsEdit) ed++;
-        String s=f.SobjectType;
-        porObj.put(s,(porObj.containsKey(s)?porObj.get(s):0)+1);
-        System.debug((f.PermissionsRead?&#x27;🟢 &#x27;:&#x27;🔵 &#x27;)+k+&#x27;CAMPO | &#x27;+f.Field+
-            &#x27; | READ: &#x27;+f.PermissionsRead+&#x27; | EDIT: &#x27;+f.PermissionsEdit+
-            &#x27; | VIEW ALL FIELDS: &#x27;+va.contains(s));
-    }
-    List&lt;String&gt; objs=new List&lt;String&gt;(porObj.keySet()); objs.sort();
-    for(String s:objs) System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS POR OBJETO | &#x27;+s+&#x27; | &#x27;+porObj.get(s));
-    List&lt;PermissionSetAssignment&gt; u=[SELECT Assignee.Name,Assignee.IsActive
-        FROM PermissionSetAssignment WHERE PermissionSetId=:pid
-        AND PermissionSetGroupId=null AND Assignee.Name=:agente];
-    Boolean activo=false;
-    for(PermissionSetAssignment a:u) if(a.Assignee.IsActive) activo=true;
-    if(activo) totalU++;
-    String asign=u.isEmpty()?&#x27;NO ASIGNADO DIRECTAMENTE&#x27;:
-        activo?&#x27;ASIGNADO DIRECTAMENTE - ACTIVO&#x27;:&#x27;ASIGNADO DIRECTAMENTE - INACTIVO&#x27;;
-    System.debug((u.isEmpty()?&#x27;🔴 &#x27;:activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+agente+&#x27; | &#x27;+asign);
-    totalA+=ai.size(); totalF+=f15.size(); totalO+=o; totalC+=c;
-    totalR+=r; totalE+=ed; totalX+=otros;
-    resumen.put(p.Name,&#x27;APEX: &#x27;+ai.size()+&#x27; | FLOWS: &#x27;+f15.size()+
-        &#x27; | OBJETOS: &#x27;+o+&#x27; | CAMPOS: &#x27;+c+&#x27; | READ: &#x27;+r+&#x27; | EDIT: &#x27;+ed+
-        &#x27; | OTROS: &#x27;+otros+&#x27; | TOTAL: &#x27;+(ai.size()+f15.size()+o+c+otros)+
-        &#x27; | REFERENCIA NO CONFIRMADA: &#x27;+noConf+&#x27; | FLOWS INACTIVOS: &#x27;+inactivos+
-        &#x27; | APEX INVALIDAS: &#x27;+invalidas+&#x27; | SIN NOMBRE: &#x27;+
-        (ai.size()-ar.size()+f15.size()-fr.size())+&#x27; | &#x27;+asign);
+  }
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;TOTAL USUARIOS ASIGNADOS: &#x27;+u.size());
+  if(activo) totalU++;
+  String asign=!asignadoAgente?&#x27;NO ASIGNADO DIRECTAMENTE&#x27;:
+    activo?&#x27;ASIGNADO DIRECTAMENTE - ACTIVO&#x27;:&#x27;ASIGNADO DIRECTAMENTE - INACTIVO&#x27;;
+  System.debug((!asignadoAgente?&#x27;🔴 &#x27;:activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+agente+&#x27; | &#x27;+asign);
+  totalA+=ai.size(); totalF+=f15.size(); totalO+=o; totalC+=c;
+  totalR+=r; totalE+=ed; totalX+=otros;
+  System.debug(linea);
+  System.debug(k+&#x27;📊 RESUMEN GENERAL DE PERMISOS&#x27;);
+  System.debug(linea);
+  Integer total=ai.size()+f15.size()+c;
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;REFERENCIA: PDF 16/12/2026&#x27;);
+  System.debug((ai.size()==4?&#x27;🟢 &#x27;:ai.size()&lt;4?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;APEX CLASSES: &#x27;+ai.size()+&#x27; / 4&#x27;);
+  System.debug((f15.size()==4?&#x27;🟢 &#x27;:f15.size()&lt;4?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOWS: &#x27;+f15.size()+&#x27; / 4&#x27;);
+  System.debug((c==0?&#x27;🟢 &#x27;:c&lt;0?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FIELD PERMISSIONS: &#x27;+c+&#x27; / 0&#x27;);
+  System.debug((total==8?&#x27;🟢 &#x27;:total&lt;8?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;TOTAL APEX + FLOW + CAMPOS: &#x27;+total+&#x27; / 8&#x27;);
+  Boolean cantidadesOK=ai.size()==4 &amp;&amp; f15.size()==4 &amp;&amp; c==0;
+  System.debug((cantidadesOK?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+(cantidadesOK?&#x27;CANTIDADES COINCIDENTES CON REFERENCIA&#x27;:&#x27;DIFERENCIAS EN CANTIDADES DE REFERENCIA&#x27;));
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;OBJETOS: &#x27;+o);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;OTROS ACCESOS: &#x27;+otros);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;TOTAL ENTRADAS CONSULTADAS: &#x27;+(ai.size()+f15.size()+o+c+otros));
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS CON LECTURA: &#x27;+r);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS CON EDICION: &#x27;+ed);
+  System.debug((noConf==0?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;REFERENCIAS NO CONFIRMADAS: &#x27;+noConf);
+  System.debug((inactivos==0?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOWS INACTIVOS: &#x27;+inactivos);
+  System.debug((invalidas==0?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;APEX INVALIDAS: &#x27;+invalidas);
+  Integer sinNombre=ai.size()-ar.size()+f15.size()-fr.size();
+  System.debug((sinNombre==0?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;ACCESOS SIN NOMBRE: &#x27;+sinNombre);
+  System.debug((activo?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;XCARET AGENTFORCE: &#x27;+asign);
+  resumen.put(p.Name,&#x27;APEX: &#x27;+ai.size()+&#x27; | FLOWS: &#x27;+f15.size()+&#x27; | OBJETOS: &#x27;+o+
+    &#x27; | CAMPOS: &#x27;+c+&#x27; | LECTURA: &#x27;+r+&#x27; | EDICION: &#x27;+ed+&#x27; | &#x27;+asign);
 }
-System.debug(&#x27;🔵 &#x27;+t+&#x27;========= RESUMEN GENERAL =========&#x27;);
+System.debug(linea);
+System.debug(t+&#x27;🏁 RESULTADO FINAL - AFI&#x27;);
+System.debug(linea);
 for(String n:permisos) System.debug((resumen.containsKey(n)?&#x27;🔵 &#x27;:&#x27;🔴 &#x27;)+t+
-    &#x27;[&#x27;+n+&#x27;] &#x27;+(resumen.containsKey(n)?resumen.get(n):&#x27;PERMISSION SET NO ENCONTRADO&#x27;));
+  &#x27;[&#x27;+n+&#x27;] &#x27;+(resumen.containsKey(n)?resumen.get(n):&#x27;PERMISSION SET NO ENCONTRADO&#x27;));
 System.debug(&#x27;🔵 &#x27;+t+&#x27;TOTALES | SETS: &#x27;+resumen.size()+&#x27;/&#x27;+permisos.size()+
-    &#x27; | SETS ASIGNADOS ACTIVOS: &#x27;+totalU+&#x27; | APEX: &#x27;+totalA+&#x27; | FLOWS: &#x27;+totalF+
-    &#x27; | OBJETOS: &#x27;+totalO+&#x27; | CAMPOS: &#x27;+totalC+&#x27; | READ: &#x27;+totalR+
-    &#x27; | EDIT: &#x27;+totalE+&#x27; | OTROS: &#x27;+totalX+
-    &#x27; | ENTRADAS: &#x27;+(totalA+totalF+totalO+totalC+totalX));
+  &#x27; | SETS ASIGNADOS ACTIVOS: &#x27;+totalU+&#x27; | APEX: &#x27;+totalA+&#x27; | FLOWS: &#x27;+totalF+
+  &#x27; | OBJETOS: &#x27;+totalO+&#x27; | CAMPOS: &#x27;+totalC+&#x27; | READ: &#x27;+totalR+
+  &#x27; | EDIT: &#x27;+totalE+&#x27; | OTROS: &#x27;+totalX+
+  &#x27; | ENTRADAS: &#x27;+(totalA+totalF+totalO+totalC+totalX));
 System.debug(&#x27;🔵 &#x27;+t+&#x27;FIN DE AUDITORIA&#x27;);
+System.debug(linea);
 </code></pre>
       <div class="code-footer">El botón copia todo el script, incluso las líneas que no están visibles.</div>
-    </div></section><section class="section audit" id="facturacion"><h2>Facturación</h2><p class=""><strong>Subagente / alcance:</strong> Atiende solicitudes de facturación.</p><div class="permission"><span>Permission Set</span><div><code>COM_r3_facturacion</code></div></div><p class=""><strong>Qué hace el script:</strong> Comprueba el acceso al flow de creación de caso de facturación y a cualquier otro componente o campo configurado en el permiso.</p><p class=""><strong>Qué revisar al terminar:</strong> el bloque RESUMEN GENERAL muestra los nombres de los permisos, las cantidades de clases, flows, objetos y campos, los permisos de lectura/edición y la asignación directa al usuario. Comparar el mismo bloque y el detalle de FC y PROD.</p><div class="code-window" data-script="facturacion">
-      <div class="code-toolbar"><div><span class="code-file">Facturacion.apex</span><span class="code-meta">Apex · 128 líneas</span></div>
+    </div></section><section class="section audit" id="facturacion"><h2>Facturación</h2><p class=""><strong>Subagente / alcance:</strong> Atiende solicitudes de facturación.</p><div class="permission"><span>Permission Set</span><div><code>COM_r3_facturacion</code></div></div><p class=""><strong>Qué hace el script:</strong> Comprueba el acceso al flow de creación de caso de facturación y a cualquier otro componente o campo configurado en el permiso.</p><p class=""><strong>Qué revisar al terminar:</strong> el bloque RESUMEN GENERAL DE PERMISOS muestra los nombres de los permisos, las cantidades de clases, flows, objetos y campos, los permisos de lectura/edición y la asignación directa al usuario. Comparar el mismo bloque y el detalle de FC y PROD.</p><div class="code-window" data-script="facturacion">
+      <div class="code-toolbar"><div><span class="code-file">Facturacion.apex</span><span class="code-meta">Apex · 191 líneas</span></div>
       <div class="copy-area"><span class="copy-status" role="status" aria-live="polite"></span><button class="copy-btn" type="button" data-copy="facturacion" title="Copiar código completo" aria-label="Copiar script de Facturación"><span class="copy-icon" aria-hidden="true"></span><span class="sr-only">Copiar código</span></button></div></div>
       <pre tabindex="0" aria-label="Código Apex de Facturación"><code id="code-facturacion">// Auditoria de solo lectura; copiar el bloque completo.
 String funcion=&#x27;FACTURACION&#x27;;
 String agente=&#x27;Xcaret Agentforce&#x27;;
+String linea=&#x27;==============================================&#x27;;
 List&lt;String&gt; permisos=new List&lt;String&gt;{
-    &#x27;COM_r3_facturacion&#x27;
+  &#x27;COM_r3_facturacion&#x27;
 };
 Map&lt;String,String&gt; apexRef = new Map&lt;String,String&gt;();
 Map&lt;String,String&gt; flowRef = new Map&lt;String,String&gt;{
-    &#x27;COM_r3_facturacion&#x27; =&gt; &#x27;nvcc_CreateBillingCase&#x27;
+  &#x27;COM_r3_facturacion&#x27; =&gt; &#x27;nvcc_CreateBillingCase,nvcc_SimpleAction_GetMessagingSession&#x27;
 };
 Organization org=[SELECT Name,IsSandbox FROM Organization LIMIT 1];
 String dominio=URL.getOrgDomainUrl().getHost();
 String ambiente=org.IsSandbox?&#x27;SANDBOX&#x27;:&#x27;PROD / NO SANDBOX&#x27;;
 if(org.IsSandbox &amp;&amp; dominio.toLowerCase().contains(&#x27;--fullcopy.&#x27;))
-    ambiente=&#x27;FULLCOPY (FC)&#x27;;
+  ambiente=&#x27;FULLCOPY (FC)&#x27;;
 String t=&#x27;[&#x27;+ambiente+&#x27; | &#x27;+funcion+&#x27;] &#x27;;
+System.debug(linea);
+System.debug(t+&#x27;🧾 XCARET | AUDITORIA DE PERMISOS - FACTURACION&#x27;);
+System.debug(linea);
 System.debug(&#x27;🔵 &#x27;+t+&#x27;AMBIENTE: &#x27;+ambiente+&#x27; | DOMINIO: &#x27;+dominio);
 System.debug(&#x27;🔵 &#x27;+t+&#x27;ORG: &#x27;+org.Name+&#x27; | ID: &#x27;+UserInfo.getOrganizationId()+
-    &#x27; | FECHA: &#x27;+System.now()+&#x27; | USUARIO OBJETIVO: &#x27;+agente);
+  &#x27; | FECHA: &#x27;+System.now()+&#x27; | USUARIO OBJETIVO: &#x27;+agente);
 Map&lt;String,String&gt; resumen=new Map&lt;String,String&gt;();
 Integer totalA=0,totalF=0,totalO=0,totalC=0,totalR=0,totalE=0,totalX=0,totalU=0;
 for(PermissionSet p:[SELECT Id,Name,Label,PermissionsRunFlow FROM PermissionSet
-                     WHERE Name IN :permisos ORDER BY Name]){
-    Id pid=p.Id; String k=t+&#x27;[&#x27;+p.Name+&#x27;] &#x27;;
-    System.debug(&#x27;🟢 &#x27;+k+&#x27;PERMISSION SET ENCONTRADO: &#x27;+p.Label);
-    System.debug(&#x27;🔵 &#x27;+k+&#x27;RUN FLOW GENERAL: &#x27;+p.PermissionsRunFlow);
-    Set&lt;Id&gt; ai=new Set&lt;Id&gt;(), ar=new Set&lt;Id&gt;();
-    Set&lt;String&gt; fi=new Set&lt;String&gt;(), f15=new Set&lt;String&gt;(), fr=new Set&lt;String&gt;();
-    Set&lt;String&gt; vistosA=new Set&lt;String&gt;(), vistosF=new Set&lt;String&gt;();
-    Integer otros=0, inactivos=0, invalidas=0, noConf=0;
-    for(SetupEntityAccess e:[SELECT SetupEntityId,SetupEntityType
-                             FROM SetupEntityAccess WHERE ParentId=:pid]){
-        if(e.SetupEntityType==&#x27;ApexClass&#x27;) ai.add(e.SetupEntityId);
-        else if(e.SetupEntityType==&#x27;FlowDefinition&#x27;){
-            String s=String.valueOf(e.SetupEntityId);
-            fi.add(s); fi.add(s.left(15)); f15.add(s.left(15));
-        }else{
-            otros++;
-            System.debug(&#x27;🟡 &#x27;+k+&#x27;OTRO ACCESO | &#x27;+e.SetupEntityType+
-                &#x27; | ID: &#x27;+e.SetupEntityId+&#x27; | ASIGNADO: SI; REVISAR NOMBRE&#x27;);
-        }
+          WHERE Name IN :permisos ORDER BY Name]){
+  Id pid=p.Id; String k=t+&#x27;[&#x27;+p.Name+&#x27;] &#x27;;
+  System.debug(linea);
+  System.debug(t+&#x27;🔵 PERMISSION SET: &#x27;+p.Label);
+  System.debug(linea);
+  System.debug(&#x27;🟢 &#x27;+k+&#x27;API NAME: &#x27;+p.Name);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;ID: &#x27;+pid);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;RUN FLOW GENERAL: &#x27;+p.PermissionsRunFlow);
+  Set&lt;Id&gt; ai=new Set&lt;Id&gt;(), ar=new Set&lt;Id&gt;();
+  Set&lt;String&gt; fi=new Set&lt;String&gt;(), f15=new Set&lt;String&gt;(), fr=new Set&lt;String&gt;();
+  Set&lt;String&gt; vistosA=new Set&lt;String&gt;(), vistosF=new Set&lt;String&gt;();
+  Integer otros=0, inactivos=0, invalidas=0, noConf=0;
+  System.debug(linea);
+  System.debug(k+&#x27;🔎 INVENTARIO DE ACCESOS&#x27;);
+  System.debug(linea);
+  for(SetupEntityAccess e:[SELECT SetupEntityId,SetupEntityType
+              FROM SetupEntityAccess WHERE ParentId=:pid]){
+    if(e.SetupEntityType==&#x27;ApexClass&#x27;) ai.add(e.SetupEntityId);
+    else if(e.SetupEntityType==&#x27;FlowDefinition&#x27;){
+      String s=String.valueOf(e.SetupEntityId);
+      fi.add(s); fi.add(s.left(15)); f15.add(s.left(15));
+    }else{
+      otros++;
+      System.debug(&#x27;🟡 &#x27;+k+&#x27;OTRO ACCESO | &#x27;+e.SetupEntityType+
+        &#x27; | ID: &#x27;+e.SetupEntityId+&#x27; | ASIGNADO: SI; REVISAR NOMBRE&#x27;);
     }
-    for(ApexClass a:[SELECT Id,Name,IsValid FROM ApexClass
-                     WHERE Id IN :ai ORDER BY Name]){
-        ar.add(a.Id); vistosA.add(a.Name.toLowerCase());
-        if(!a.IsValid) invalidas++;
-        System.debug((a.IsValid?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;APEX | &#x27;+a.Name+
-            &#x27; | ASIGNADO: SI | CLASE VALIDA: &#x27;+a.IsValid);
+  }
+  System.debug(linea);
+  System.debug(k+&#x27;📦 APEX CLASS ACCESS&#x27;);
+  System.debug(linea);
+  for(ApexClass a:[SELECT Id,Name,IsValid FROM ApexClass
+          WHERE Id IN :ai ORDER BY Name]){
+    ar.add(a.Id); vistosA.add(a.Name.toLowerCase());
+    if(!a.IsValid) invalidas++;
+    System.debug((a.IsValid?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;APEX | &#x27;+a.Name+
+      &#x27; | ASIGNADO: SI | CLASE VALIDA: &#x27;+a.IsValid);
+  }
+  for(Id idA:ai) if(!ar.contains(idA))
+    System.debug(&#x27;🟡 &#x27;+k+&#x27;APEX | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idA);
+  System.debug(linea);
+  System.debug(k+&#x27;⚡ FLOW ACCESS&#x27;);
+  System.debug(linea);
+  if(!fi.isEmpty()) for(FlowDefinitionView f:[SELECT ApiName,DurableId,
+    ActiveVersionId FROM FlowDefinitionView WHERE DurableId IN :fi LIMIT 200]){
+    fr.add(f.DurableId.left(15)); vistosF.add(f.ApiName.toLowerCase());
+    Boolean activo=String.isNotBlank(f.ActiveVersionId);
+    if(!activo) inactivos++;
+    System.debug((activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+f.ApiName+
+      &#x27; | ASIGNADO: SI | ESTADO: &#x27;+(activo?&#x27;ACTIVO&#x27;:&#x27;INACTIVO&#x27;));
+  }
+  for(String idF:f15) if(!fr.contains(idF))
+    System.debug(&#x27;🟡 &#x27;+k+&#x27;FLOW | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idF);
+  System.debug(linea);
+  System.debug(k+&#x27;🔎 COMPONENTES DE REFERENCIA NO CONFIRMADOS&#x27;);
+  System.debug(linea);
+  if(apexRef.containsKey(p.Name)) for(String n:apexRef.get(p.Name).split(&#x27;,&#x27;)){
+    if(!vistosA.contains(n.toLowerCase())){
+      noConf++;
+      System.debug((ar.size()==ai.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;APEX | &#x27;+n+
+        &#x27; | ACCESO DE REFERENCIA NO CONFIRMADO&#x27;);
     }
-    for(Id idA:ai) if(!ar.contains(idA))
-        System.debug(&#x27;🟡 &#x27;+k+&#x27;APEX | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idA);
-    if(!fi.isEmpty()) for(FlowDefinitionView f:[SELECT ApiName,DurableId,
-        ActiveVersionId FROM FlowDefinitionView WHERE DurableId IN :fi LIMIT 200]){
-        fr.add(f.DurableId.left(15)); vistosF.add(f.ApiName.toLowerCase());
-        Boolean activo=String.isNotBlank(f.ActiveVersionId);
-        if(!activo) inactivos++;
-        System.debug((activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+f.ApiName+
-            &#x27; | ASIGNADO: SI | VERSION ACTIVA: &#x27;+activo);
+  }
+  if(flowRef.containsKey(p.Name)) for(String n:flowRef.get(p.Name).split(&#x27;,&#x27;)){
+    if(!vistosF.contains(n.toLowerCase())){
+      noConf++;
+      System.debug((fr.size()==f15.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+n+
+        &#x27; | ACCESO DE REFERENCIA NO CONFIRMADO&#x27;);
     }
-    for(String idF:f15) if(!fr.contains(idF))
-        System.debug(&#x27;🟡 &#x27;+k+&#x27;FLOW | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idF);
-    if(apexRef.containsKey(p.Name)) for(String n:apexRef.get(p.Name).split(&#x27;,&#x27;)){
-        if(!vistosA.contains(n.toLowerCase())){
-            noConf++;
-            System.debug((ar.size()==ai.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;APEX | &#x27;+n+
-                &#x27; | ACCESO DE REFERENCIA HISTORICA NO CONFIRMADO&#x27;);
-        }
+  }
+  System.debug(linea);
+  System.debug(k+&#x27;📁 OBJECT PERMISSIONS&#x27;);
+  System.debug(linea);
+  Set&lt;String&gt; va=new Set&lt;String&gt;();
+  Integer o=0,c=0,r=0,ed=0,soloLectura=0,lecturaEdicion=0;
+  for(ObjectPermissions z:[SELECT SobjectType,PermissionsRead,PermissionsCreate,
+    PermissionsEdit,PermissionsDelete,PermissionsViewAllFields,
+    PermissionsViewAllRecords,PermissionsModifyAllRecords
+    FROM ObjectPermissions WHERE ParentId=:pid ORDER BY SobjectType]){
+    o++; if(z.PermissionsViewAllFields) va.add(z.SobjectType);
+    System.debug(&#x27;🔵 &#x27;+k+&#x27;OBJETO | &#x27;+z.SobjectType+&#x27; | READ: &#x27;+z.PermissionsRead+
+      &#x27; | CREATE: &#x27;+z.PermissionsCreate+&#x27; | EDIT: &#x27;+z.PermissionsEdit+
+      &#x27; | DELETE: &#x27;+z.PermissionsDelete+&#x27; | VIEW ALL FIELDS: &#x27;+
+      z.PermissionsViewAllFields+&#x27; | VIEW ALL RECORDS: &#x27;+z.PermissionsViewAllRecords+
+      &#x27; | MODIFY ALL RECORDS: &#x27;+z.PermissionsModifyAllRecords);
+  }
+  System.debug(linea);
+  System.debug(k+&#x27;🔐 FIELD LEVEL SECURITY&#x27;);
+  System.debug(linea);
+  Map&lt;String,Integer&gt; porObj=new Map&lt;String,Integer&gt;();
+  for(FieldPermissions f:[SELECT SobjectType,Field,PermissionsRead,PermissionsEdit
+              FROM FieldPermissions WHERE ParentId=:pid
+              ORDER BY SobjectType,Field]){
+    c++; if(f.PermissionsRead) r++; if(f.PermissionsEdit) ed++;
+    if(f.PermissionsRead &amp;&amp; !f.PermissionsEdit) soloLectura++;
+    if(f.PermissionsRead &amp;&amp; f.PermissionsEdit) lecturaEdicion++;
+    String s=f.SobjectType;
+    porObj.put(s,(porObj.containsKey(s)?porObj.get(s):0)+1);
+    System.debug((f.PermissionsRead?&#x27;🟢 &#x27;:&#x27;🔵 &#x27;)+k+&#x27;CAMPO | &#x27;+f.Field+
+      &#x27; | READ: &#x27;+(f.PermissionsRead?&#x27;SI&#x27;:&#x27;NO&#x27;)+&#x27; | EDIT: &#x27;+(f.PermissionsEdit?&#x27;SI&#x27;:&#x27;NO&#x27;)+
+      &#x27; | VIEW ALL FIELDS: &#x27;+va.contains(s));
+  }
+  System.debug(&#x27;----------------------------------------------&#x27;);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;TOTAL CAMPOS: &#x27;+c);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;SOLO LECTURA: &#x27;+soloLectura);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;LECTURA Y EDICION: &#x27;+lecturaEdicion);
+  List&lt;String&gt; objs=new List&lt;String&gt;(porObj.keySet()); objs.sort();
+  for(String s:objs) System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS POR OBJETO | &#x27;+s+&#x27; | &#x27;+porObj.get(s));
+  System.debug(linea);
+  System.debug(k+&#x27;👤 USUARIOS CON PERMISSION SET ASIGNADO&#x27;);
+  System.debug(linea);
+  List&lt;PermissionSetAssignment&gt; u=[SELECT Assignee.Name,Assignee.IsActive
+    FROM PermissionSetAssignment WHERE PermissionSetId=:pid
+    AND PermissionSetGroupId=null ORDER BY Assignee.Name];
+  Boolean activo=false, asignadoAgente=false;
+  for(PermissionSetAssignment a:u){
+    System.debug((a.Assignee.IsActive?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+a.Assignee.Name+
+      &#x27; | &#x27;+(a.Assignee.IsActive?&#x27;ACTIVO&#x27;:&#x27;INACTIVO&#x27;));
+    if(a.Assignee.Name==agente){
+      asignadoAgente=true; if(a.Assignee.IsActive) activo=true;
     }
-    if(flowRef.containsKey(p.Name)) for(String n:flowRef.get(p.Name).split(&#x27;,&#x27;)){
-        if(!vistosF.contains(n.toLowerCase())){
-            noConf++;
-            System.debug((fr.size()==f15.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+n+
-                &#x27; | ACCESO DE REFERENCIA HISTORICA NO CONFIRMADO&#x27;);
-        }
-    }
-    Set&lt;String&gt; va=new Set&lt;String&gt;();
-    Integer o=0,c=0,r=0,ed=0;
-    for(ObjectPermissions z:[SELECT SobjectType,PermissionsRead,PermissionsCreate,
-        PermissionsEdit,PermissionsDelete,PermissionsViewAllFields,
-        PermissionsViewAllRecords,PermissionsModifyAllRecords
-        FROM ObjectPermissions WHERE ParentId=:pid ORDER BY SobjectType]){
-        o++; if(z.PermissionsViewAllFields) va.add(z.SobjectType);
-        System.debug(&#x27;🔵 &#x27;+k+&#x27;OBJETO | &#x27;+z.SobjectType+&#x27; | READ: &#x27;+z.PermissionsRead+
-            &#x27; | CREATE: &#x27;+z.PermissionsCreate+&#x27; | EDIT: &#x27;+z.PermissionsEdit+
-            &#x27; | DELETE: &#x27;+z.PermissionsDelete+&#x27; | VIEW ALL FIELDS: &#x27;+
-            z.PermissionsViewAllFields+&#x27; | VIEW ALL RECORDS: &#x27;+z.PermissionsViewAllRecords+
-            &#x27; | MODIFY ALL RECORDS: &#x27;+z.PermissionsModifyAllRecords);
-    }
-    Map&lt;String,Integer&gt; porObj=new Map&lt;String,Integer&gt;();
-    for(FieldPermissions f:[SELECT SobjectType,Field,PermissionsRead,PermissionsEdit
-                            FROM FieldPermissions WHERE ParentId=:pid
-                            ORDER BY SobjectType,Field]){
-        c++; if(f.PermissionsRead) r++; if(f.PermissionsEdit) ed++;
-        String s=f.SobjectType;
-        porObj.put(s,(porObj.containsKey(s)?porObj.get(s):0)+1);
-        System.debug((f.PermissionsRead?&#x27;🟢 &#x27;:&#x27;🔵 &#x27;)+k+&#x27;CAMPO | &#x27;+f.Field+
-            &#x27; | READ: &#x27;+f.PermissionsRead+&#x27; | EDIT: &#x27;+f.PermissionsEdit+
-            &#x27; | VIEW ALL FIELDS: &#x27;+va.contains(s));
-    }
-    List&lt;String&gt; objs=new List&lt;String&gt;(porObj.keySet()); objs.sort();
-    for(String s:objs) System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS POR OBJETO | &#x27;+s+&#x27; | &#x27;+porObj.get(s));
-    List&lt;PermissionSetAssignment&gt; u=[SELECT Assignee.Name,Assignee.IsActive
-        FROM PermissionSetAssignment WHERE PermissionSetId=:pid
-        AND PermissionSetGroupId=null AND Assignee.Name=:agente];
-    Boolean activo=false;
-    for(PermissionSetAssignment a:u) if(a.Assignee.IsActive) activo=true;
-    if(activo) totalU++;
-    String asign=u.isEmpty()?&#x27;NO ASIGNADO DIRECTAMENTE&#x27;:
-        activo?&#x27;ASIGNADO DIRECTAMENTE - ACTIVO&#x27;:&#x27;ASIGNADO DIRECTAMENTE - INACTIVO&#x27;;
-    System.debug((u.isEmpty()?&#x27;🔴 &#x27;:activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+agente+&#x27; | &#x27;+asign);
-    totalA+=ai.size(); totalF+=f15.size(); totalO+=o; totalC+=c;
-    totalR+=r; totalE+=ed; totalX+=otros;
-    resumen.put(p.Name,&#x27;APEX: &#x27;+ai.size()+&#x27; | FLOWS: &#x27;+f15.size()+
-        &#x27; | OBJETOS: &#x27;+o+&#x27; | CAMPOS: &#x27;+c+&#x27; | READ: &#x27;+r+&#x27; | EDIT: &#x27;+ed+
-        &#x27; | OTROS: &#x27;+otros+&#x27; | TOTAL: &#x27;+(ai.size()+f15.size()+o+c+otros)+
-        &#x27; | REFERENCIA NO CONFIRMADA: &#x27;+noConf+&#x27; | FLOWS INACTIVOS: &#x27;+inactivos+
-        &#x27; | APEX INVALIDAS: &#x27;+invalidas+&#x27; | SIN NOMBRE: &#x27;+
-        (ai.size()-ar.size()+f15.size()-fr.size())+&#x27; | &#x27;+asign);
+  }
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;TOTAL USUARIOS ASIGNADOS: &#x27;+u.size());
+  if(activo) totalU++;
+  String asign=!asignadoAgente?&#x27;NO ASIGNADO DIRECTAMENTE&#x27;:
+    activo?&#x27;ASIGNADO DIRECTAMENTE - ACTIVO&#x27;:&#x27;ASIGNADO DIRECTAMENTE - INACTIVO&#x27;;
+  System.debug((!asignadoAgente?&#x27;🔴 &#x27;:activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+agente+&#x27; | &#x27;+asign);
+  totalA+=ai.size(); totalF+=f15.size(); totalO+=o; totalC+=c;
+  totalR+=r; totalE+=ed; totalX+=otros;
+  System.debug(linea);
+  System.debug(k+&#x27;📊 RESUMEN GENERAL DE PERMISOS&#x27;);
+  System.debug(linea);
+  Integer total=ai.size()+f15.size()+c;
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;REFERENCIA: FLOWS FC 19/12/2026; APEX Y CAMPOS PDF 16/12/2026&#x27;);
+  System.debug((ai.size()==0?&#x27;🟢 &#x27;:ai.size()&lt;0?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;APEX CLASSES: &#x27;+ai.size()+&#x27; / 0&#x27;);
+  System.debug((f15.size()==2?&#x27;🟢 &#x27;:f15.size()&lt;2?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOWS: &#x27;+f15.size()+&#x27; / 2&#x27;);
+  System.debug((c==0?&#x27;🟢 &#x27;:c&lt;0?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FIELD PERMISSIONS: &#x27;+c+&#x27; / 0&#x27;);
+  System.debug((total==2?&#x27;🟢 &#x27;:total&lt;2?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;TOTAL APEX + FLOW + CAMPOS: &#x27;+total+&#x27; / 2&#x27;);
+  Boolean cantidadesOK=ai.size()==0 &amp;&amp; f15.size()==2 &amp;&amp; c==0;
+  System.debug((cantidadesOK?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+(cantidadesOK?&#x27;CANTIDADES COINCIDENTES CON REFERENCIA&#x27;:&#x27;DIFERENCIAS EN CANTIDADES DE REFERENCIA&#x27;));
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;OBJETOS: &#x27;+o);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;OTROS ACCESOS: &#x27;+otros);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;TOTAL ENTRADAS CONSULTADAS: &#x27;+(ai.size()+f15.size()+o+c+otros));
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS CON LECTURA: &#x27;+r);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS CON EDICION: &#x27;+ed);
+  System.debug((noConf==0?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;REFERENCIAS NO CONFIRMADAS: &#x27;+noConf);
+  System.debug((inactivos==0?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOWS INACTIVOS: &#x27;+inactivos);
+  System.debug((invalidas==0?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;APEX INVALIDAS: &#x27;+invalidas);
+  Integer sinNombre=ai.size()-ar.size()+f15.size()-fr.size();
+  System.debug((sinNombre==0?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;ACCESOS SIN NOMBRE: &#x27;+sinNombre);
+  System.debug((activo?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;XCARET AGENTFORCE: &#x27;+asign);
+  resumen.put(p.Name,&#x27;APEX: &#x27;+ai.size()+&#x27; | FLOWS: &#x27;+f15.size()+&#x27; | OBJETOS: &#x27;+o+
+    &#x27; | CAMPOS: &#x27;+c+&#x27; | LECTURA: &#x27;+r+&#x27; | EDICION: &#x27;+ed+&#x27; | &#x27;+asign);
 }
-System.debug(&#x27;🔵 &#x27;+t+&#x27;========= RESUMEN GENERAL =========&#x27;);
+System.debug(linea);
+System.debug(t+&#x27;🏁 RESULTADO FINAL - FACTURACION&#x27;);
+System.debug(linea);
 for(String n:permisos) System.debug((resumen.containsKey(n)?&#x27;🔵 &#x27;:&#x27;🔴 &#x27;)+t+
-    &#x27;[&#x27;+n+&#x27;] &#x27;+(resumen.containsKey(n)?resumen.get(n):&#x27;PERMISSION SET NO ENCONTRADO&#x27;));
+  &#x27;[&#x27;+n+&#x27;] &#x27;+(resumen.containsKey(n)?resumen.get(n):&#x27;PERMISSION SET NO ENCONTRADO&#x27;));
 System.debug(&#x27;🔵 &#x27;+t+&#x27;TOTALES | SETS: &#x27;+resumen.size()+&#x27;/&#x27;+permisos.size()+
-    &#x27; | SETS ASIGNADOS ACTIVOS: &#x27;+totalU+&#x27; | APEX: &#x27;+totalA+&#x27; | FLOWS: &#x27;+totalF+
-    &#x27; | OBJETOS: &#x27;+totalO+&#x27; | CAMPOS: &#x27;+totalC+&#x27; | READ: &#x27;+totalR+
-    &#x27; | EDIT: &#x27;+totalE+&#x27; | OTROS: &#x27;+totalX+
-    &#x27; | ENTRADAS: &#x27;+(totalA+totalF+totalO+totalC+totalX));
+  &#x27; | SETS ASIGNADOS ACTIVOS: &#x27;+totalU+&#x27; | APEX: &#x27;+totalA+&#x27; | FLOWS: &#x27;+totalF+
+  &#x27; | OBJETOS: &#x27;+totalO+&#x27; | CAMPOS: &#x27;+totalC+&#x27; | READ: &#x27;+totalR+
+  &#x27; | EDIT: &#x27;+totalE+&#x27; | OTROS: &#x27;+totalX+
+  &#x27; | ENTRADAS: &#x27;+(totalA+totalF+totalO+totalC+totalX));
 System.debug(&#x27;🔵 &#x27;+t+&#x27;FIN DE AUDITORIA&#x27;);
+System.debug(linea);
 </code></pre>
       <div class="code-footer">El botón copia todo el script, incluso las líneas que no están visibles.</div>
-    </div></section><section class="section audit" id="cupones"><h2>Reenvío de cupones</h2><p class=""><strong>Subagente / alcance:</strong> Atiende solicitudes de reenvío de cupones de reservas.</p><div class="permission"><span>Permission Set</span><div><code>COM_r3_cupones</code></div></div><p class=""><strong>Qué hace el script:</strong> Comprueba accesos a las clases y flows relacionados con cupones y los datos configurados. El flow BK_v2 se muestra aparte como revisión, no como requisito obligatorio.</p><p class=""><strong>Qué revisar al terminar:</strong> el bloque RESUMEN GENERAL muestra los nombres de los permisos, las cantidades de clases, flows, objetos y campos, los permisos de lectura/edición y la asignación directa al usuario. Comparar el mismo bloque y el detalle de FC y PROD.</p><p class="callout"><strong>Caso especial:</strong> nvcc_SimpleAction_GetReservationCuponSend_BK_v2 se muestra con su estado y acceso cuando existe. No se cuenta como faltante obligatorio. Si está asignado y activo, el inventario normal lo muestra en verde.</p><div class="code-window" data-script="cupones">
-      <div class="code-toolbar"><div><span class="code-file">Cupones.apex</span><span class="code-meta">Apex · 141 líneas</span></div>
+    </div></section><section class="section audit" id="cupones"><h2>Reenvío de cupones</h2><p class=""><strong>Subagente / alcance:</strong> Atiende solicitudes de reenvío de cupones de reservas.</p><div class="permission"><span>Permission Set</span><div><code>COM_r3_cupones</code></div></div><p class=""><strong>Qué hace el script:</strong> Comprueba accesos a las clases y flows relacionados con cupones y los datos configurados. El flow BK_v2 se muestra aparte como revisión, no como requisito obligatorio.</p><p class=""><strong>Qué revisar al terminar:</strong> el bloque RESUMEN GENERAL DE PERMISOS muestra los nombres de los permisos, las cantidades de clases, flows, objetos y campos, los permisos de lectura/edición y la asignación directa al usuario. Comparar el mismo bloque y el detalle de FC y PROD.</p><p class="callout"><strong>Caso especial:</strong> nvcc_SimpleAction_GetReservationCuponSend_BK_v2 se muestra con su estado y acceso cuando existe. No se cuenta como faltante obligatorio. Si está asignado y activo, el inventario normal lo muestra en verde.</p><div class="code-window" data-script="cupones">
+      <div class="code-toolbar"><div><span class="code-file">Cupones.apex</span><span class="code-meta">Apex · 204 líneas</span></div>
       <div class="copy-area"><span class="copy-status" role="status" aria-live="polite"></span><button class="copy-btn" type="button" data-copy="cupones" title="Copiar código completo" aria-label="Copiar script de Reenvío de cupones"><span class="copy-icon" aria-hidden="true"></span><span class="sr-only">Copiar código</span></button></div></div>
       <pre tabindex="0" aria-label="Código Apex de Reenvío de cupones"><code id="code-cupones">// Auditoria de solo lectura; copiar el bloque completo.
 String funcion=&#x27;REENVIO DE CUPONES&#x27;;
 String agente=&#x27;Xcaret Agentforce&#x27;;
+String linea=&#x27;==============================================&#x27;;
 List&lt;String&gt; permisos=new List&lt;String&gt;{
-    &#x27;COM_r3_cupones&#x27;
+  &#x27;COM_r3_cupones&#x27;
 };
 Map&lt;String,String&gt; apexRef = new Map&lt;String,String&gt;{
-    &#x27;COM_r3_cupones&#x27; =&gt; &#x27;AReservationCouponMetadataService,AReservationCouponMetadataServiceTest,FormatReservationEmailAction&#x27;
+  &#x27;COM_r3_cupones&#x27; =&gt; &#x27;AReservationCouponMetadataService,AReservationCouponMetadataServiceTest,FormatReservationEmailAction&#x27;
 };
 Map&lt;String,String&gt; flowRef = new Map&lt;String,String&gt;{
-    &#x27;COM_r3_cupones&#x27; =&gt; &#x27;nvcc_SimpleAction_Create_Escalation_Cupon_Case,nvcc_SimpleAction_GetReservationCuponSend,nvcc_SimpleAction_GetReservationsWithCupons&#x27;
+  &#x27;COM_r3_cupones&#x27; =&gt; &#x27;nvcc_SimpleAction_Create_Escalation_Cupon_Case,nvcc_SimpleAction_GetReservationCuponSend,nvcc_SimpleAction_GetReservationsWithCupons&#x27;
 };
 Organization org=[SELECT Name,IsSandbox FROM Organization LIMIT 1];
 String dominio=URL.getOrgDomainUrl().getHost();
 String ambiente=org.IsSandbox?&#x27;SANDBOX&#x27;:&#x27;PROD / NO SANDBOX&#x27;;
 if(org.IsSandbox &amp;&amp; dominio.toLowerCase().contains(&#x27;--fullcopy.&#x27;))
-    ambiente=&#x27;FULLCOPY (FC)&#x27;;
+  ambiente=&#x27;FULLCOPY (FC)&#x27;;
 String t=&#x27;[&#x27;+ambiente+&#x27; | &#x27;+funcion+&#x27;] &#x27;;
+System.debug(linea);
+System.debug(t+&#x27;🎟️ XCARET | AUDITORIA DE PERMISOS - REENVIO DE CUPONES&#x27;);
+System.debug(linea);
 System.debug(&#x27;🔵 &#x27;+t+&#x27;AMBIENTE: &#x27;+ambiente+&#x27; | DOMINIO: &#x27;+dominio);
 System.debug(&#x27;🔵 &#x27;+t+&#x27;ORG: &#x27;+org.Name+&#x27; | ID: &#x27;+UserInfo.getOrganizationId()+
-    &#x27; | FECHA: &#x27;+System.now()+&#x27; | USUARIO OBJETIVO: &#x27;+agente);
+  &#x27; | FECHA: &#x27;+System.now()+&#x27; | USUARIO OBJETIVO: &#x27;+agente);
 Map&lt;String,String&gt; resumen=new Map&lt;String,String&gt;();
 Integer totalA=0,totalF=0,totalO=0,totalC=0,totalR=0,totalE=0,totalX=0,totalU=0;
 for(PermissionSet p:[SELECT Id,Name,Label,PermissionsRunFlow FROM PermissionSet
-                     WHERE Name IN :permisos ORDER BY Name]){
-    Id pid=p.Id; String k=t+&#x27;[&#x27;+p.Name+&#x27;] &#x27;;
-    System.debug(&#x27;🟢 &#x27;+k+&#x27;PERMISSION SET ENCONTRADO: &#x27;+p.Label);
-    System.debug(&#x27;🔵 &#x27;+k+&#x27;RUN FLOW GENERAL: &#x27;+p.PermissionsRunFlow);
-    Set&lt;Id&gt; ai=new Set&lt;Id&gt;(), ar=new Set&lt;Id&gt;();
-    Set&lt;String&gt; fi=new Set&lt;String&gt;(), f15=new Set&lt;String&gt;(), fr=new Set&lt;String&gt;();
-    Set&lt;String&gt; vistosA=new Set&lt;String&gt;(), vistosF=new Set&lt;String&gt;();
-    Integer otros=0, inactivos=0, invalidas=0, noConf=0;
-    for(SetupEntityAccess e:[SELECT SetupEntityId,SetupEntityType
-                             FROM SetupEntityAccess WHERE ParentId=:pid]){
-        if(e.SetupEntityType==&#x27;ApexClass&#x27;) ai.add(e.SetupEntityId);
-        else if(e.SetupEntityType==&#x27;FlowDefinition&#x27;){
-            String s=String.valueOf(e.SetupEntityId);
-            fi.add(s); fi.add(s.left(15)); f15.add(s.left(15));
-        }else{
-            otros++;
-            System.debug(&#x27;🟡 &#x27;+k+&#x27;OTRO ACCESO | &#x27;+e.SetupEntityType+
-                &#x27; | ID: &#x27;+e.SetupEntityId+&#x27; | ASIGNADO: SI; REVISAR NOMBRE&#x27;);
-        }
+          WHERE Name IN :permisos ORDER BY Name]){
+  Id pid=p.Id; String k=t+&#x27;[&#x27;+p.Name+&#x27;] &#x27;;
+  System.debug(linea);
+  System.debug(t+&#x27;🔵 PERMISSION SET: &#x27;+p.Label);
+  System.debug(linea);
+  System.debug(&#x27;🟢 &#x27;+k+&#x27;API NAME: &#x27;+p.Name);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;ID: &#x27;+pid);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;RUN FLOW GENERAL: &#x27;+p.PermissionsRunFlow);
+  Set&lt;Id&gt; ai=new Set&lt;Id&gt;(), ar=new Set&lt;Id&gt;();
+  Set&lt;String&gt; fi=new Set&lt;String&gt;(), f15=new Set&lt;String&gt;(), fr=new Set&lt;String&gt;();
+  Set&lt;String&gt; vistosA=new Set&lt;String&gt;(), vistosF=new Set&lt;String&gt;();
+  Integer otros=0, inactivos=0, invalidas=0, noConf=0;
+  System.debug(linea);
+  System.debug(k+&#x27;🔎 INVENTARIO DE ACCESOS&#x27;);
+  System.debug(linea);
+  for(SetupEntityAccess e:[SELECT SetupEntityId,SetupEntityType
+              FROM SetupEntityAccess WHERE ParentId=:pid]){
+    if(e.SetupEntityType==&#x27;ApexClass&#x27;) ai.add(e.SetupEntityId);
+    else if(e.SetupEntityType==&#x27;FlowDefinition&#x27;){
+      String s=String.valueOf(e.SetupEntityId);
+      fi.add(s); fi.add(s.left(15)); f15.add(s.left(15));
+    }else{
+      otros++;
+      System.debug(&#x27;🟡 &#x27;+k+&#x27;OTRO ACCESO | &#x27;+e.SetupEntityType+
+        &#x27; | ID: &#x27;+e.SetupEntityId+&#x27; | ASIGNADO: SI; REVISAR NOMBRE&#x27;);
     }
-    for(ApexClass a:[SELECT Id,Name,IsValid FROM ApexClass
-                     WHERE Id IN :ai ORDER BY Name]){
-        ar.add(a.Id); vistosA.add(a.Name.toLowerCase());
-        if(!a.IsValid) invalidas++;
-        System.debug((a.IsValid?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;APEX | &#x27;+a.Name+
-            &#x27; | ASIGNADO: SI | CLASE VALIDA: &#x27;+a.IsValid);
+  }
+  System.debug(linea);
+  System.debug(k+&#x27;📦 APEX CLASS ACCESS&#x27;);
+  System.debug(linea);
+  for(ApexClass a:[SELECT Id,Name,IsValid FROM ApexClass
+          WHERE Id IN :ai ORDER BY Name]){
+    ar.add(a.Id); vistosA.add(a.Name.toLowerCase());
+    if(!a.IsValid) invalidas++;
+    System.debug((a.IsValid?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;APEX | &#x27;+a.Name+
+      &#x27; | ASIGNADO: SI | CLASE VALIDA: &#x27;+a.IsValid);
+  }
+  for(Id idA:ai) if(!ar.contains(idA))
+    System.debug(&#x27;🟡 &#x27;+k+&#x27;APEX | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idA);
+  System.debug(linea);
+  System.debug(k+&#x27;⚡ FLOW ACCESS&#x27;);
+  System.debug(linea);
+  if(!fi.isEmpty()) for(FlowDefinitionView f:[SELECT ApiName,DurableId,
+    ActiveVersionId FROM FlowDefinitionView WHERE DurableId IN :fi LIMIT 200]){
+    fr.add(f.DurableId.left(15)); vistosF.add(f.ApiName.toLowerCase());
+    Boolean activo=String.isNotBlank(f.ActiveVersionId);
+    if(!activo) inactivos++;
+    System.debug((activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+f.ApiName+
+      &#x27; | ASIGNADO: SI | ESTADO: &#x27;+(activo?&#x27;ACTIVO&#x27;:&#x27;INACTIVO&#x27;));
+  }
+  for(String idF:f15) if(!fr.contains(idF))
+    System.debug(&#x27;🟡 &#x27;+k+&#x27;FLOW | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idF);
+  System.debug(linea);
+  System.debug(k+&#x27;🔎 COMPONENTES DE REFERENCIA NO CONFIRMADOS&#x27;);
+  System.debug(linea);
+  if(apexRef.containsKey(p.Name)) for(String n:apexRef.get(p.Name).split(&#x27;,&#x27;)){
+    if(!vistosA.contains(n.toLowerCase())){
+      noConf++;
+      System.debug((ar.size()==ai.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;APEX | &#x27;+n+
+        &#x27; | ACCESO DE REFERENCIA NO CONFIRMADO&#x27;);
     }
-    for(Id idA:ai) if(!ar.contains(idA))
-        System.debug(&#x27;🟡 &#x27;+k+&#x27;APEX | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idA);
-    if(!fi.isEmpty()) for(FlowDefinitionView f:[SELECT ApiName,DurableId,
-        ActiveVersionId FROM FlowDefinitionView WHERE DurableId IN :fi LIMIT 200]){
-        fr.add(f.DurableId.left(15)); vistosF.add(f.ApiName.toLowerCase());
-        Boolean activo=String.isNotBlank(f.ActiveVersionId);
-        if(!activo) inactivos++;
-        System.debug((activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+f.ApiName+
-            &#x27; | ASIGNADO: SI | VERSION ACTIVA: &#x27;+activo);
+  }
+  if(flowRef.containsKey(p.Name)) for(String n:flowRef.get(p.Name).split(&#x27;,&#x27;)){
+    if(!vistosF.contains(n.toLowerCase())){
+      noConf++;
+      System.debug((fr.size()==f15.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+n+
+        &#x27; | ACCESO DE REFERENCIA NO CONFIRMADO&#x27;);
     }
-    for(String idF:f15) if(!fr.contains(idF))
-        System.debug(&#x27;🟡 &#x27;+k+&#x27;FLOW | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idF);
-    if(apexRef.containsKey(p.Name)) for(String n:apexRef.get(p.Name).split(&#x27;,&#x27;)){
-        if(!vistosA.contains(n.toLowerCase())){
-            noConf++;
-            System.debug((ar.size()==ai.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;APEX | &#x27;+n+
-                &#x27; | ACCESO DE REFERENCIA HISTORICA NO CONFIRMADO&#x27;);
-        }
+  }
+  if(p.Name==&#x27;COM_r3_cupones&#x27;){
+    String bk=&#x27;nvcc_SimpleAction_GetReservationCuponSend_BK_v2&#x27;;
+    List&lt;FlowDefinitionView&gt; bks=[SELECT ApiName,DurableId,ActiveVersionId
+      FROM FlowDefinitionView WHERE ApiName=:bk LIMIT 1];
+    for(FlowDefinitionView b:bks)
+      System.debug(&#x27;🔵 &#x27;+k+&#x27;FLOW EN REVISION | &#x27;+b.ApiName+
+        &#x27; | ASIGNADO: &#x27;+f15.contains(b.DurableId.left(15))+
+        &#x27; | VERSION ACTIVA: &#x27;+String.isNotBlank(b.ActiveVersionId));
+    if(bks.isEmpty()) System.debug(&#x27;🟡 &#x27;+k+&#x27;FLOW EN REVISION | &#x27;+bk+
+      &#x27; | NO LOCALIZADO; NO ES REQUISITO CONFIRMADO&#x27;);
+  }
+  System.debug(linea);
+  System.debug(k+&#x27;📁 OBJECT PERMISSIONS&#x27;);
+  System.debug(linea);
+  Set&lt;String&gt; va=new Set&lt;String&gt;();
+  Integer o=0,c=0,r=0,ed=0,soloLectura=0,lecturaEdicion=0;
+  for(ObjectPermissions z:[SELECT SobjectType,PermissionsRead,PermissionsCreate,
+    PermissionsEdit,PermissionsDelete,PermissionsViewAllFields,
+    PermissionsViewAllRecords,PermissionsModifyAllRecords
+    FROM ObjectPermissions WHERE ParentId=:pid ORDER BY SobjectType]){
+    o++; if(z.PermissionsViewAllFields) va.add(z.SobjectType);
+    System.debug(&#x27;🔵 &#x27;+k+&#x27;OBJETO | &#x27;+z.SobjectType+&#x27; | READ: &#x27;+z.PermissionsRead+
+      &#x27; | CREATE: &#x27;+z.PermissionsCreate+&#x27; | EDIT: &#x27;+z.PermissionsEdit+
+      &#x27; | DELETE: &#x27;+z.PermissionsDelete+&#x27; | VIEW ALL FIELDS: &#x27;+
+      z.PermissionsViewAllFields+&#x27; | VIEW ALL RECORDS: &#x27;+z.PermissionsViewAllRecords+
+      &#x27; | MODIFY ALL RECORDS: &#x27;+z.PermissionsModifyAllRecords);
+  }
+  System.debug(linea);
+  System.debug(k+&#x27;🔐 FIELD LEVEL SECURITY&#x27;);
+  System.debug(linea);
+  Map&lt;String,Integer&gt; porObj=new Map&lt;String,Integer&gt;();
+  for(FieldPermissions f:[SELECT SobjectType,Field,PermissionsRead,PermissionsEdit
+              FROM FieldPermissions WHERE ParentId=:pid
+              ORDER BY SobjectType,Field]){
+    c++; if(f.PermissionsRead) r++; if(f.PermissionsEdit) ed++;
+    if(f.PermissionsRead &amp;&amp; !f.PermissionsEdit) soloLectura++;
+    if(f.PermissionsRead &amp;&amp; f.PermissionsEdit) lecturaEdicion++;
+    String s=f.SobjectType;
+    porObj.put(s,(porObj.containsKey(s)?porObj.get(s):0)+1);
+    System.debug((f.PermissionsRead?&#x27;🟢 &#x27;:&#x27;🔵 &#x27;)+k+&#x27;CAMPO | &#x27;+f.Field+
+      &#x27; | READ: &#x27;+(f.PermissionsRead?&#x27;SI&#x27;:&#x27;NO&#x27;)+&#x27; | EDIT: &#x27;+(f.PermissionsEdit?&#x27;SI&#x27;:&#x27;NO&#x27;)+
+      &#x27; | VIEW ALL FIELDS: &#x27;+va.contains(s));
+  }
+  System.debug(&#x27;----------------------------------------------&#x27;);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;TOTAL CAMPOS: &#x27;+c);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;SOLO LECTURA: &#x27;+soloLectura);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;LECTURA Y EDICION: &#x27;+lecturaEdicion);
+  List&lt;String&gt; objs=new List&lt;String&gt;(porObj.keySet()); objs.sort();
+  for(String s:objs) System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS POR OBJETO | &#x27;+s+&#x27; | &#x27;+porObj.get(s));
+  System.debug(linea);
+  System.debug(k+&#x27;👤 USUARIOS CON PERMISSION SET ASIGNADO&#x27;);
+  System.debug(linea);
+  List&lt;PermissionSetAssignment&gt; u=[SELECT Assignee.Name,Assignee.IsActive
+    FROM PermissionSetAssignment WHERE PermissionSetId=:pid
+    AND PermissionSetGroupId=null ORDER BY Assignee.Name];
+  Boolean activo=false, asignadoAgente=false;
+  for(PermissionSetAssignment a:u){
+    System.debug((a.Assignee.IsActive?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+a.Assignee.Name+
+      &#x27; | &#x27;+(a.Assignee.IsActive?&#x27;ACTIVO&#x27;:&#x27;INACTIVO&#x27;));
+    if(a.Assignee.Name==agente){
+      asignadoAgente=true; if(a.Assignee.IsActive) activo=true;
     }
-    if(flowRef.containsKey(p.Name)) for(String n:flowRef.get(p.Name).split(&#x27;,&#x27;)){
-        if(!vistosF.contains(n.toLowerCase())){
-            noConf++;
-            System.debug((fr.size()==f15.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+n+
-                &#x27; | ACCESO DE REFERENCIA HISTORICA NO CONFIRMADO&#x27;);
-        }
-    }
-    if(p.Name==&#x27;COM_r3_cupones&#x27;){
-        String bk=&#x27;nvcc_SimpleAction_GetReservationCuponSend_BK_v2&#x27;;
-        List&lt;FlowDefinitionView&gt; bks=[SELECT ApiName,DurableId,ActiveVersionId
-            FROM FlowDefinitionView WHERE ApiName=:bk LIMIT 1];
-        for(FlowDefinitionView b:bks)
-            System.debug(&#x27;🔵 &#x27;+k+&#x27;FLOW EN REVISION | &#x27;+b.ApiName+
-                &#x27; | ASIGNADO: &#x27;+f15.contains(b.DurableId.left(15))+
-                &#x27; | VERSION ACTIVA: &#x27;+String.isNotBlank(b.ActiveVersionId));
-        if(bks.isEmpty()) System.debug(&#x27;🟡 &#x27;+k+&#x27;FLOW EN REVISION | &#x27;+bk+
-            &#x27; | NO LOCALIZADO; NO ES REQUISITO CONFIRMADO&#x27;);
-    }
-    Set&lt;String&gt; va=new Set&lt;String&gt;();
-    Integer o=0,c=0,r=0,ed=0;
-    for(ObjectPermissions z:[SELECT SobjectType,PermissionsRead,PermissionsCreate,
-        PermissionsEdit,PermissionsDelete,PermissionsViewAllFields,
-        PermissionsViewAllRecords,PermissionsModifyAllRecords
-        FROM ObjectPermissions WHERE ParentId=:pid ORDER BY SobjectType]){
-        o++; if(z.PermissionsViewAllFields) va.add(z.SobjectType);
-        System.debug(&#x27;🔵 &#x27;+k+&#x27;OBJETO | &#x27;+z.SobjectType+&#x27; | READ: &#x27;+z.PermissionsRead+
-            &#x27; | CREATE: &#x27;+z.PermissionsCreate+&#x27; | EDIT: &#x27;+z.PermissionsEdit+
-            &#x27; | DELETE: &#x27;+z.PermissionsDelete+&#x27; | VIEW ALL FIELDS: &#x27;+
-            z.PermissionsViewAllFields+&#x27; | VIEW ALL RECORDS: &#x27;+z.PermissionsViewAllRecords+
-            &#x27; | MODIFY ALL RECORDS: &#x27;+z.PermissionsModifyAllRecords);
-    }
-    Map&lt;String,Integer&gt; porObj=new Map&lt;String,Integer&gt;();
-    for(FieldPermissions f:[SELECT SobjectType,Field,PermissionsRead,PermissionsEdit
-                            FROM FieldPermissions WHERE ParentId=:pid
-                            ORDER BY SobjectType,Field]){
-        c++; if(f.PermissionsRead) r++; if(f.PermissionsEdit) ed++;
-        String s=f.SobjectType;
-        porObj.put(s,(porObj.containsKey(s)?porObj.get(s):0)+1);
-        System.debug((f.PermissionsRead?&#x27;🟢 &#x27;:&#x27;🔵 &#x27;)+k+&#x27;CAMPO | &#x27;+f.Field+
-            &#x27; | READ: &#x27;+f.PermissionsRead+&#x27; | EDIT: &#x27;+f.PermissionsEdit+
-            &#x27; | VIEW ALL FIELDS: &#x27;+va.contains(s));
-    }
-    List&lt;String&gt; objs=new List&lt;String&gt;(porObj.keySet()); objs.sort();
-    for(String s:objs) System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS POR OBJETO | &#x27;+s+&#x27; | &#x27;+porObj.get(s));
-    List&lt;PermissionSetAssignment&gt; u=[SELECT Assignee.Name,Assignee.IsActive
-        FROM PermissionSetAssignment WHERE PermissionSetId=:pid
-        AND PermissionSetGroupId=null AND Assignee.Name=:agente];
-    Boolean activo=false;
-    for(PermissionSetAssignment a:u) if(a.Assignee.IsActive) activo=true;
-    if(activo) totalU++;
-    String asign=u.isEmpty()?&#x27;NO ASIGNADO DIRECTAMENTE&#x27;:
-        activo?&#x27;ASIGNADO DIRECTAMENTE - ACTIVO&#x27;:&#x27;ASIGNADO DIRECTAMENTE - INACTIVO&#x27;;
-    System.debug((u.isEmpty()?&#x27;🔴 &#x27;:activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+agente+&#x27; | &#x27;+asign);
-    totalA+=ai.size(); totalF+=f15.size(); totalO+=o; totalC+=c;
-    totalR+=r; totalE+=ed; totalX+=otros;
-    resumen.put(p.Name,&#x27;APEX: &#x27;+ai.size()+&#x27; | FLOWS: &#x27;+f15.size()+
-        &#x27; | OBJETOS: &#x27;+o+&#x27; | CAMPOS: &#x27;+c+&#x27; | READ: &#x27;+r+&#x27; | EDIT: &#x27;+ed+
-        &#x27; | OTROS: &#x27;+otros+&#x27; | TOTAL: &#x27;+(ai.size()+f15.size()+o+c+otros)+
-        &#x27; | REFERENCIA NO CONFIRMADA: &#x27;+noConf+&#x27; | FLOWS INACTIVOS: &#x27;+inactivos+
-        &#x27; | APEX INVALIDAS: &#x27;+invalidas+&#x27; | SIN NOMBRE: &#x27;+
-        (ai.size()-ar.size()+f15.size()-fr.size())+&#x27; | &#x27;+asign);
+  }
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;TOTAL USUARIOS ASIGNADOS: &#x27;+u.size());
+  if(activo) totalU++;
+  String asign=!asignadoAgente?&#x27;NO ASIGNADO DIRECTAMENTE&#x27;:
+    activo?&#x27;ASIGNADO DIRECTAMENTE - ACTIVO&#x27;:&#x27;ASIGNADO DIRECTAMENTE - INACTIVO&#x27;;
+  System.debug((!asignadoAgente?&#x27;🔴 &#x27;:activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+agente+&#x27; | &#x27;+asign);
+  totalA+=ai.size(); totalF+=f15.size(); totalO+=o; totalC+=c;
+  totalR+=r; totalE+=ed; totalX+=otros;
+  System.debug(linea);
+  System.debug(k+&#x27;📊 RESUMEN GENERAL DE PERMISOS&#x27;);
+  System.debug(linea);
+  Integer total=ai.size()+f15.size()+c;
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;REFERENCIA: PDF 16/12/2026; BK_v2 NO OBLIGATORIO&#x27;);
+  System.debug((ai.size()==3?&#x27;🟢 &#x27;:ai.size()&lt;3?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;APEX CLASSES: &#x27;+ai.size()+&#x27; / 3&#x27;);
+  System.debug((f15.size()==3?&#x27;🟢 &#x27;:f15.size()&lt;3?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOWS: &#x27;+f15.size()+&#x27; / 3&#x27;);
+  System.debug((c==0?&#x27;🟢 &#x27;:c&lt;0?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FIELD PERMISSIONS: &#x27;+c+&#x27; / 0&#x27;);
+  System.debug((total==6?&#x27;🟢 &#x27;:total&lt;6?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;TOTAL APEX + FLOW + CAMPOS: &#x27;+total+&#x27; / 6&#x27;);
+  Boolean cantidadesOK=ai.size()==3 &amp;&amp; f15.size()==3 &amp;&amp; c==0;
+  System.debug((cantidadesOK?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+(cantidadesOK?&#x27;CANTIDADES COINCIDENTES CON REFERENCIA&#x27;:&#x27;DIFERENCIAS EN CANTIDADES DE REFERENCIA&#x27;));
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;OBJETOS: &#x27;+o);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;OTROS ACCESOS: &#x27;+otros);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;TOTAL ENTRADAS CONSULTADAS: &#x27;+(ai.size()+f15.size()+o+c+otros));
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS CON LECTURA: &#x27;+r);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS CON EDICION: &#x27;+ed);
+  System.debug((noConf==0?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;REFERENCIAS NO CONFIRMADAS: &#x27;+noConf);
+  System.debug((inactivos==0?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOWS INACTIVOS: &#x27;+inactivos);
+  System.debug((invalidas==0?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;APEX INVALIDAS: &#x27;+invalidas);
+  Integer sinNombre=ai.size()-ar.size()+f15.size()-fr.size();
+  System.debug((sinNombre==0?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;ACCESOS SIN NOMBRE: &#x27;+sinNombre);
+  System.debug((activo?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;XCARET AGENTFORCE: &#x27;+asign);
+  resumen.put(p.Name,&#x27;APEX: &#x27;+ai.size()+&#x27; | FLOWS: &#x27;+f15.size()+&#x27; | OBJETOS: &#x27;+o+
+    &#x27; | CAMPOS: &#x27;+c+&#x27; | LECTURA: &#x27;+r+&#x27; | EDICION: &#x27;+ed+&#x27; | &#x27;+asign);
 }
-System.debug(&#x27;🔵 &#x27;+t+&#x27;========= RESUMEN GENERAL =========&#x27;);
+System.debug(linea);
+System.debug(t+&#x27;🏁 RESULTADO FINAL - CUPONES&#x27;);
+System.debug(linea);
 for(String n:permisos) System.debug((resumen.containsKey(n)?&#x27;🔵 &#x27;:&#x27;🔴 &#x27;)+t+
-    &#x27;[&#x27;+n+&#x27;] &#x27;+(resumen.containsKey(n)?resumen.get(n):&#x27;PERMISSION SET NO ENCONTRADO&#x27;));
+  &#x27;[&#x27;+n+&#x27;] &#x27;+(resumen.containsKey(n)?resumen.get(n):&#x27;PERMISSION SET NO ENCONTRADO&#x27;));
 System.debug(&#x27;🔵 &#x27;+t+&#x27;TOTALES | SETS: &#x27;+resumen.size()+&#x27;/&#x27;+permisos.size()+
-    &#x27; | SETS ASIGNADOS ACTIVOS: &#x27;+totalU+&#x27; | APEX: &#x27;+totalA+&#x27; | FLOWS: &#x27;+totalF+
-    &#x27; | OBJETOS: &#x27;+totalO+&#x27; | CAMPOS: &#x27;+totalC+&#x27; | READ: &#x27;+totalR+
-    &#x27; | EDIT: &#x27;+totalE+&#x27; | OTROS: &#x27;+totalX+
-    &#x27; | ENTRADAS: &#x27;+(totalA+totalF+totalO+totalC+totalX));
+  &#x27; | SETS ASIGNADOS ACTIVOS: &#x27;+totalU+&#x27; | APEX: &#x27;+totalA+&#x27; | FLOWS: &#x27;+totalF+
+  &#x27; | OBJETOS: &#x27;+totalO+&#x27; | CAMPOS: &#x27;+totalC+&#x27; | READ: &#x27;+totalR+
+  &#x27; | EDIT: &#x27;+totalE+&#x27; | OTROS: &#x27;+totalX+
+  &#x27; | ENTRADAS: &#x27;+(totalA+totalF+totalO+totalC+totalX));
 System.debug(&#x27;🔵 &#x27;+t+&#x27;FIN DE AUDITORIA&#x27;);
+System.debug(linea);
 </code></pre>
       <div class="code-footer">El botón copia todo el script, incluso las líneas que no están visibles.</div>
-    </div></section><section class="section audit" id="seguimiento"><h2>Seguimiento de casos</h2><p class=""><strong>Subagente / alcance:</strong> Consulta el estado o el historial de casos y atiende solicitudes relacionadas.</p><div class="permission"><span>Permission Set</span><div><code>COM_r3_seguimiento_caso</code></div></div><p class=""><strong>Qué hace el script:</strong> Comprueba los accesos a los flows de seguimiento, las clases y los campos configurados.</p><p class=""><strong>Qué revisar al terminar:</strong> el bloque RESUMEN GENERAL muestra los nombres de los permisos, las cantidades de clases, flows, objetos y campos, los permisos de lectura/edición y la asignación directa al usuario. Comparar el mismo bloque y el detalle de FC y PROD.</p><div class="code-window" data-script="seguimiento">
-      <div class="code-toolbar"><div><span class="code-file">Seguimiento_Caso.apex</span><span class="code-meta">Apex · 131 líneas</span></div>
+    </div></section><section class="section audit" id="seguimiento"><h2>Seguimiento de casos</h2><p class=""><strong>Subagente / alcance:</strong> Consulta el estado o el historial de casos y atiende solicitudes relacionadas.</p><div class="permission"><span>Permission Set</span><div><code>COM_r3_seguimiento_caso</code></div></div><p class=""><strong>Qué hace el script:</strong> Comprueba los accesos a los flows de seguimiento, las clases y los campos configurados.</p><p class=""><strong>Qué revisar al terminar:</strong> el bloque RESUMEN GENERAL DE PERMISOS muestra los nombres de los permisos, las cantidades de clases, flows, objetos y campos, los permisos de lectura/edición y la asignación directa al usuario. Comparar el mismo bloque y el detalle de FC y PROD.</p><div class="code-window" data-script="seguimiento">
+      <div class="code-toolbar"><div><span class="code-file">Seguimiento_Caso.apex</span><span class="code-meta">Apex · 194 líneas</span></div>
       <div class="copy-area"><span class="copy-status" role="status" aria-live="polite"></span><button class="copy-btn" type="button" data-copy="seguimiento" title="Copiar código completo" aria-label="Copiar script de Seguimiento de casos"><span class="copy-icon" aria-hidden="true"></span><span class="sr-only">Copiar código</span></button></div></div>
       <pre tabindex="0" aria-label="Código Apex de Seguimiento de casos"><code id="code-seguimiento">// Auditoria de solo lectura; copiar el bloque completo.
 String funcion=&#x27;SEGUIMIENTO DE CASOS&#x27;;
 String agente=&#x27;Xcaret Agentforce&#x27;;
+String linea=&#x27;==============================================&#x27;;
 List&lt;String&gt; permisos=new List&lt;String&gt;{
-    &#x27;COM_r3_seguimiento_caso&#x27;
+  &#x27;COM_r3_seguimiento_caso&#x27;
 };
 Map&lt;String,String&gt; apexRef = new Map&lt;String,String&gt;{
-    &#x27;COM_r3_seguimiento_caso&#x27; =&gt; &#x27;CaseMetadataService,CaseMetadataServiceTest,GCOpenActMetadaService,&#x27; +
-        &#x27;GCOpenActMetadaServiceTest&#x27;
+  &#x27;COM_r3_seguimiento_caso&#x27; =&gt; &#x27;CaseMetadataService,CaseMetadataServiceTest,GCOpenActMetadaService,&#x27; +
+    &#x27;GCOpenActMetadaServiceTest&#x27;
 };
 Map&lt;String,String&gt; flowRef = new Map&lt;String,String&gt;{
-    &#x27;COM_r3_seguimiento_caso&#x27; =&gt; &#x27;nvcc_SimpleAction_Case_Status_Client,nvcc_SimpleAction_Create_Support_Case,nvcc_SimpleAction_Get_History_Case_Status_Client&#x27;
+  &#x27;COM_r3_seguimiento_caso&#x27; =&gt; &#x27;nvcc_SimpleAction_Case_Status_Client,nvcc_SimpleAction_Create_Support_Case,nvcc_SimpleAction_Get_History_Case_Status_Client&#x27;
 };
 Organization org=[SELECT Name,IsSandbox FROM Organization LIMIT 1];
 String dominio=URL.getOrgDomainUrl().getHost();
 String ambiente=org.IsSandbox?&#x27;SANDBOX&#x27;:&#x27;PROD / NO SANDBOX&#x27;;
 if(org.IsSandbox &amp;&amp; dominio.toLowerCase().contains(&#x27;--fullcopy.&#x27;))
-    ambiente=&#x27;FULLCOPY (FC)&#x27;;
+  ambiente=&#x27;FULLCOPY (FC)&#x27;;
 String t=&#x27;[&#x27;+ambiente+&#x27; | &#x27;+funcion+&#x27;] &#x27;;
+System.debug(linea);
+System.debug(t+&#x27;📋 XCARET | AUDITORIA DE PERMISOS - SEGUIMIENTO DE CASOS&#x27;);
+System.debug(linea);
 System.debug(&#x27;🔵 &#x27;+t+&#x27;AMBIENTE: &#x27;+ambiente+&#x27; | DOMINIO: &#x27;+dominio);
 System.debug(&#x27;🔵 &#x27;+t+&#x27;ORG: &#x27;+org.Name+&#x27; | ID: &#x27;+UserInfo.getOrganizationId()+
-    &#x27; | FECHA: &#x27;+System.now()+&#x27; | USUARIO OBJETIVO: &#x27;+agente);
+  &#x27; | FECHA: &#x27;+System.now()+&#x27; | USUARIO OBJETIVO: &#x27;+agente);
 Map&lt;String,String&gt; resumen=new Map&lt;String,String&gt;();
 Integer totalA=0,totalF=0,totalO=0,totalC=0,totalR=0,totalE=0,totalX=0,totalU=0;
 for(PermissionSet p:[SELECT Id,Name,Label,PermissionsRunFlow FROM PermissionSet
-                     WHERE Name IN :permisos ORDER BY Name]){
-    Id pid=p.Id; String k=t+&#x27;[&#x27;+p.Name+&#x27;] &#x27;;
-    System.debug(&#x27;🟢 &#x27;+k+&#x27;PERMISSION SET ENCONTRADO: &#x27;+p.Label);
-    System.debug(&#x27;🔵 &#x27;+k+&#x27;RUN FLOW GENERAL: &#x27;+p.PermissionsRunFlow);
-    Set&lt;Id&gt; ai=new Set&lt;Id&gt;(), ar=new Set&lt;Id&gt;();
-    Set&lt;String&gt; fi=new Set&lt;String&gt;(), f15=new Set&lt;String&gt;(), fr=new Set&lt;String&gt;();
-    Set&lt;String&gt; vistosA=new Set&lt;String&gt;(), vistosF=new Set&lt;String&gt;();
-    Integer otros=0, inactivos=0, invalidas=0, noConf=0;
-    for(SetupEntityAccess e:[SELECT SetupEntityId,SetupEntityType
-                             FROM SetupEntityAccess WHERE ParentId=:pid]){
-        if(e.SetupEntityType==&#x27;ApexClass&#x27;) ai.add(e.SetupEntityId);
-        else if(e.SetupEntityType==&#x27;FlowDefinition&#x27;){
-            String s=String.valueOf(e.SetupEntityId);
-            fi.add(s); fi.add(s.left(15)); f15.add(s.left(15));
-        }else{
-            otros++;
-            System.debug(&#x27;🟡 &#x27;+k+&#x27;OTRO ACCESO | &#x27;+e.SetupEntityType+
-                &#x27; | ID: &#x27;+e.SetupEntityId+&#x27; | ASIGNADO: SI; REVISAR NOMBRE&#x27;);
-        }
+          WHERE Name IN :permisos ORDER BY Name]){
+  Id pid=p.Id; String k=t+&#x27;[&#x27;+p.Name+&#x27;] &#x27;;
+  System.debug(linea);
+  System.debug(t+&#x27;🔵 PERMISSION SET: &#x27;+p.Label);
+  System.debug(linea);
+  System.debug(&#x27;🟢 &#x27;+k+&#x27;API NAME: &#x27;+p.Name);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;ID: &#x27;+pid);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;RUN FLOW GENERAL: &#x27;+p.PermissionsRunFlow);
+  Set&lt;Id&gt; ai=new Set&lt;Id&gt;(), ar=new Set&lt;Id&gt;();
+  Set&lt;String&gt; fi=new Set&lt;String&gt;(), f15=new Set&lt;String&gt;(), fr=new Set&lt;String&gt;();
+  Set&lt;String&gt; vistosA=new Set&lt;String&gt;(), vistosF=new Set&lt;String&gt;();
+  Integer otros=0, inactivos=0, invalidas=0, noConf=0;
+  System.debug(linea);
+  System.debug(k+&#x27;🔎 INVENTARIO DE ACCESOS&#x27;);
+  System.debug(linea);
+  for(SetupEntityAccess e:[SELECT SetupEntityId,SetupEntityType
+              FROM SetupEntityAccess WHERE ParentId=:pid]){
+    if(e.SetupEntityType==&#x27;ApexClass&#x27;) ai.add(e.SetupEntityId);
+    else if(e.SetupEntityType==&#x27;FlowDefinition&#x27;){
+      String s=String.valueOf(e.SetupEntityId);
+      fi.add(s); fi.add(s.left(15)); f15.add(s.left(15));
+    }else{
+      otros++;
+      System.debug(&#x27;🟡 &#x27;+k+&#x27;OTRO ACCESO | &#x27;+e.SetupEntityType+
+        &#x27; | ID: &#x27;+e.SetupEntityId+&#x27; | ASIGNADO: SI; REVISAR NOMBRE&#x27;);
     }
-    for(ApexClass a:[SELECT Id,Name,IsValid FROM ApexClass
-                     WHERE Id IN :ai ORDER BY Name]){
-        ar.add(a.Id); vistosA.add(a.Name.toLowerCase());
-        if(!a.IsValid) invalidas++;
-        System.debug((a.IsValid?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;APEX | &#x27;+a.Name+
-            &#x27; | ASIGNADO: SI | CLASE VALIDA: &#x27;+a.IsValid);
+  }
+  System.debug(linea);
+  System.debug(k+&#x27;📦 APEX CLASS ACCESS&#x27;);
+  System.debug(linea);
+  for(ApexClass a:[SELECT Id,Name,IsValid FROM ApexClass
+          WHERE Id IN :ai ORDER BY Name]){
+    ar.add(a.Id); vistosA.add(a.Name.toLowerCase());
+    if(!a.IsValid) invalidas++;
+    System.debug((a.IsValid?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;APEX | &#x27;+a.Name+
+      &#x27; | ASIGNADO: SI | CLASE VALIDA: &#x27;+a.IsValid);
+  }
+  for(Id idA:ai) if(!ar.contains(idA))
+    System.debug(&#x27;🟡 &#x27;+k+&#x27;APEX | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idA);
+  System.debug(linea);
+  System.debug(k+&#x27;⚡ FLOW ACCESS&#x27;);
+  System.debug(linea);
+  if(!fi.isEmpty()) for(FlowDefinitionView f:[SELECT ApiName,DurableId,
+    ActiveVersionId FROM FlowDefinitionView WHERE DurableId IN :fi LIMIT 200]){
+    fr.add(f.DurableId.left(15)); vistosF.add(f.ApiName.toLowerCase());
+    Boolean activo=String.isNotBlank(f.ActiveVersionId);
+    if(!activo) inactivos++;
+    System.debug((activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+f.ApiName+
+      &#x27; | ASIGNADO: SI | ESTADO: &#x27;+(activo?&#x27;ACTIVO&#x27;:&#x27;INACTIVO&#x27;));
+  }
+  for(String idF:f15) if(!fr.contains(idF))
+    System.debug(&#x27;🟡 &#x27;+k+&#x27;FLOW | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idF);
+  System.debug(linea);
+  System.debug(k+&#x27;🔎 COMPONENTES DE REFERENCIA NO CONFIRMADOS&#x27;);
+  System.debug(linea);
+  if(apexRef.containsKey(p.Name)) for(String n:apexRef.get(p.Name).split(&#x27;,&#x27;)){
+    if(!vistosA.contains(n.toLowerCase())){
+      noConf++;
+      System.debug((ar.size()==ai.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;APEX | &#x27;+n+
+        &#x27; | ACCESO DE REFERENCIA NO CONFIRMADO&#x27;);
     }
-    for(Id idA:ai) if(!ar.contains(idA))
-        System.debug(&#x27;🟡 &#x27;+k+&#x27;APEX | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idA);
-    if(!fi.isEmpty()) for(FlowDefinitionView f:[SELECT ApiName,DurableId,
-        ActiveVersionId FROM FlowDefinitionView WHERE DurableId IN :fi LIMIT 200]){
-        fr.add(f.DurableId.left(15)); vistosF.add(f.ApiName.toLowerCase());
-        Boolean activo=String.isNotBlank(f.ActiveVersionId);
-        if(!activo) inactivos++;
-        System.debug((activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+f.ApiName+
-            &#x27; | ASIGNADO: SI | VERSION ACTIVA: &#x27;+activo);
+  }
+  if(flowRef.containsKey(p.Name)) for(String n:flowRef.get(p.Name).split(&#x27;,&#x27;)){
+    if(!vistosF.contains(n.toLowerCase())){
+      noConf++;
+      System.debug((fr.size()==f15.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+n+
+        &#x27; | ACCESO DE REFERENCIA NO CONFIRMADO&#x27;);
     }
-    for(String idF:f15) if(!fr.contains(idF))
-        System.debug(&#x27;🟡 &#x27;+k+&#x27;FLOW | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idF);
-    if(apexRef.containsKey(p.Name)) for(String n:apexRef.get(p.Name).split(&#x27;,&#x27;)){
-        if(!vistosA.contains(n.toLowerCase())){
-            noConf++;
-            System.debug((ar.size()==ai.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;APEX | &#x27;+n+
-                &#x27; | ACCESO DE REFERENCIA HISTORICA NO CONFIRMADO&#x27;);
-        }
+  }
+  System.debug(linea);
+  System.debug(k+&#x27;📁 OBJECT PERMISSIONS&#x27;);
+  System.debug(linea);
+  Set&lt;String&gt; va=new Set&lt;String&gt;();
+  Integer o=0,c=0,r=0,ed=0,soloLectura=0,lecturaEdicion=0;
+  for(ObjectPermissions z:[SELECT SobjectType,PermissionsRead,PermissionsCreate,
+    PermissionsEdit,PermissionsDelete,PermissionsViewAllFields,
+    PermissionsViewAllRecords,PermissionsModifyAllRecords
+    FROM ObjectPermissions WHERE ParentId=:pid ORDER BY SobjectType]){
+    o++; if(z.PermissionsViewAllFields) va.add(z.SobjectType);
+    System.debug(&#x27;🔵 &#x27;+k+&#x27;OBJETO | &#x27;+z.SobjectType+&#x27; | READ: &#x27;+z.PermissionsRead+
+      &#x27; | CREATE: &#x27;+z.PermissionsCreate+&#x27; | EDIT: &#x27;+z.PermissionsEdit+
+      &#x27; | DELETE: &#x27;+z.PermissionsDelete+&#x27; | VIEW ALL FIELDS: &#x27;+
+      z.PermissionsViewAllFields+&#x27; | VIEW ALL RECORDS: &#x27;+z.PermissionsViewAllRecords+
+      &#x27; | MODIFY ALL RECORDS: &#x27;+z.PermissionsModifyAllRecords);
+  }
+  System.debug(linea);
+  System.debug(k+&#x27;🔐 FIELD LEVEL SECURITY&#x27;);
+  System.debug(linea);
+  Map&lt;String,Integer&gt; porObj=new Map&lt;String,Integer&gt;();
+  for(FieldPermissions f:[SELECT SobjectType,Field,PermissionsRead,PermissionsEdit
+              FROM FieldPermissions WHERE ParentId=:pid
+              ORDER BY SobjectType,Field]){
+    c++; if(f.PermissionsRead) r++; if(f.PermissionsEdit) ed++;
+    if(f.PermissionsRead &amp;&amp; !f.PermissionsEdit) soloLectura++;
+    if(f.PermissionsRead &amp;&amp; f.PermissionsEdit) lecturaEdicion++;
+    String s=f.SobjectType;
+    porObj.put(s,(porObj.containsKey(s)?porObj.get(s):0)+1);
+    System.debug((f.PermissionsRead?&#x27;🟢 &#x27;:&#x27;🔵 &#x27;)+k+&#x27;CAMPO | &#x27;+f.Field+
+      &#x27; | READ: &#x27;+(f.PermissionsRead?&#x27;SI&#x27;:&#x27;NO&#x27;)+&#x27; | EDIT: &#x27;+(f.PermissionsEdit?&#x27;SI&#x27;:&#x27;NO&#x27;)+
+      &#x27; | VIEW ALL FIELDS: &#x27;+va.contains(s));
+  }
+  System.debug(&#x27;----------------------------------------------&#x27;);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;TOTAL CAMPOS: &#x27;+c);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;SOLO LECTURA: &#x27;+soloLectura);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;LECTURA Y EDICION: &#x27;+lecturaEdicion);
+  List&lt;String&gt; objs=new List&lt;String&gt;(porObj.keySet()); objs.sort();
+  for(String s:objs) System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS POR OBJETO | &#x27;+s+&#x27; | &#x27;+porObj.get(s));
+  System.debug(linea);
+  System.debug(k+&#x27;👤 USUARIOS CON PERMISSION SET ASIGNADO&#x27;);
+  System.debug(linea);
+  List&lt;PermissionSetAssignment&gt; u=[SELECT Assignee.Name,Assignee.IsActive
+    FROM PermissionSetAssignment WHERE PermissionSetId=:pid
+    AND PermissionSetGroupId=null ORDER BY Assignee.Name];
+  Boolean activo=false, asignadoAgente=false;
+  for(PermissionSetAssignment a:u){
+    System.debug((a.Assignee.IsActive?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+a.Assignee.Name+
+      &#x27; | &#x27;+(a.Assignee.IsActive?&#x27;ACTIVO&#x27;:&#x27;INACTIVO&#x27;));
+    if(a.Assignee.Name==agente){
+      asignadoAgente=true; if(a.Assignee.IsActive) activo=true;
     }
-    if(flowRef.containsKey(p.Name)) for(String n:flowRef.get(p.Name).split(&#x27;,&#x27;)){
-        if(!vistosF.contains(n.toLowerCase())){
-            noConf++;
-            System.debug((fr.size()==f15.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+n+
-                &#x27; | ACCESO DE REFERENCIA HISTORICA NO CONFIRMADO&#x27;);
-        }
-    }
-    Set&lt;String&gt; va=new Set&lt;String&gt;();
-    Integer o=0,c=0,r=0,ed=0;
-    for(ObjectPermissions z:[SELECT SobjectType,PermissionsRead,PermissionsCreate,
-        PermissionsEdit,PermissionsDelete,PermissionsViewAllFields,
-        PermissionsViewAllRecords,PermissionsModifyAllRecords
-        FROM ObjectPermissions WHERE ParentId=:pid ORDER BY SobjectType]){
-        o++; if(z.PermissionsViewAllFields) va.add(z.SobjectType);
-        System.debug(&#x27;🔵 &#x27;+k+&#x27;OBJETO | &#x27;+z.SobjectType+&#x27; | READ: &#x27;+z.PermissionsRead+
-            &#x27; | CREATE: &#x27;+z.PermissionsCreate+&#x27; | EDIT: &#x27;+z.PermissionsEdit+
-            &#x27; | DELETE: &#x27;+z.PermissionsDelete+&#x27; | VIEW ALL FIELDS: &#x27;+
-            z.PermissionsViewAllFields+&#x27; | VIEW ALL RECORDS: &#x27;+z.PermissionsViewAllRecords+
-            &#x27; | MODIFY ALL RECORDS: &#x27;+z.PermissionsModifyAllRecords);
-    }
-    Map&lt;String,Integer&gt; porObj=new Map&lt;String,Integer&gt;();
-    for(FieldPermissions f:[SELECT SobjectType,Field,PermissionsRead,PermissionsEdit
-                            FROM FieldPermissions WHERE ParentId=:pid
-                            ORDER BY SobjectType,Field]){
-        c++; if(f.PermissionsRead) r++; if(f.PermissionsEdit) ed++;
-        String s=f.SobjectType;
-        porObj.put(s,(porObj.containsKey(s)?porObj.get(s):0)+1);
-        System.debug((f.PermissionsRead?&#x27;🟢 &#x27;:&#x27;🔵 &#x27;)+k+&#x27;CAMPO | &#x27;+f.Field+
-            &#x27; | READ: &#x27;+f.PermissionsRead+&#x27; | EDIT: &#x27;+f.PermissionsEdit+
-            &#x27; | VIEW ALL FIELDS: &#x27;+va.contains(s));
-    }
-    List&lt;String&gt; objs=new List&lt;String&gt;(porObj.keySet()); objs.sort();
-    for(String s:objs) System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS POR OBJETO | &#x27;+s+&#x27; | &#x27;+porObj.get(s));
-    List&lt;PermissionSetAssignment&gt; u=[SELECT Assignee.Name,Assignee.IsActive
-        FROM PermissionSetAssignment WHERE PermissionSetId=:pid
-        AND PermissionSetGroupId=null AND Assignee.Name=:agente];
-    Boolean activo=false;
-    for(PermissionSetAssignment a:u) if(a.Assignee.IsActive) activo=true;
-    if(activo) totalU++;
-    String asign=u.isEmpty()?&#x27;NO ASIGNADO DIRECTAMENTE&#x27;:
-        activo?&#x27;ASIGNADO DIRECTAMENTE - ACTIVO&#x27;:&#x27;ASIGNADO DIRECTAMENTE - INACTIVO&#x27;;
-    System.debug((u.isEmpty()?&#x27;🔴 &#x27;:activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+agente+&#x27; | &#x27;+asign);
-    totalA+=ai.size(); totalF+=f15.size(); totalO+=o; totalC+=c;
-    totalR+=r; totalE+=ed; totalX+=otros;
-    resumen.put(p.Name,&#x27;APEX: &#x27;+ai.size()+&#x27; | FLOWS: &#x27;+f15.size()+
-        &#x27; | OBJETOS: &#x27;+o+&#x27; | CAMPOS: &#x27;+c+&#x27; | READ: &#x27;+r+&#x27; | EDIT: &#x27;+ed+
-        &#x27; | OTROS: &#x27;+otros+&#x27; | TOTAL: &#x27;+(ai.size()+f15.size()+o+c+otros)+
-        &#x27; | REFERENCIA NO CONFIRMADA: &#x27;+noConf+&#x27; | FLOWS INACTIVOS: &#x27;+inactivos+
-        &#x27; | APEX INVALIDAS: &#x27;+invalidas+&#x27; | SIN NOMBRE: &#x27;+
-        (ai.size()-ar.size()+f15.size()-fr.size())+&#x27; | &#x27;+asign);
+  }
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;TOTAL USUARIOS ASIGNADOS: &#x27;+u.size());
+  if(activo) totalU++;
+  String asign=!asignadoAgente?&#x27;NO ASIGNADO DIRECTAMENTE&#x27;:
+    activo?&#x27;ASIGNADO DIRECTAMENTE - ACTIVO&#x27;:&#x27;ASIGNADO DIRECTAMENTE - INACTIVO&#x27;;
+  System.debug((!asignadoAgente?&#x27;🔴 &#x27;:activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+agente+&#x27; | &#x27;+asign);
+  totalA+=ai.size(); totalF+=f15.size(); totalO+=o; totalC+=c;
+  totalR+=r; totalE+=ed; totalX+=otros;
+  System.debug(linea);
+  System.debug(k+&#x27;📊 RESUMEN GENERAL DE PERMISOS&#x27;);
+  System.debug(linea);
+  Integer total=ai.size()+f15.size()+c;
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;REFERENCIA: PDF 16/12/2026&#x27;);
+  System.debug((ai.size()==4?&#x27;🟢 &#x27;:ai.size()&lt;4?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;APEX CLASSES: &#x27;+ai.size()+&#x27; / 4&#x27;);
+  System.debug((f15.size()==3?&#x27;🟢 &#x27;:f15.size()&lt;3?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOWS: &#x27;+f15.size()+&#x27; / 3&#x27;);
+  System.debug((c==0?&#x27;🟢 &#x27;:c&lt;0?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FIELD PERMISSIONS: &#x27;+c+&#x27; / 0&#x27;);
+  System.debug((total==7?&#x27;🟢 &#x27;:total&lt;7?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;TOTAL APEX + FLOW + CAMPOS: &#x27;+total+&#x27; / 7&#x27;);
+  Boolean cantidadesOK=ai.size()==4 &amp;&amp; f15.size()==3 &amp;&amp; c==0;
+  System.debug((cantidadesOK?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+(cantidadesOK?&#x27;CANTIDADES COINCIDENTES CON REFERENCIA&#x27;:&#x27;DIFERENCIAS EN CANTIDADES DE REFERENCIA&#x27;));
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;OBJETOS: &#x27;+o);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;OTROS ACCESOS: &#x27;+otros);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;TOTAL ENTRADAS CONSULTADAS: &#x27;+(ai.size()+f15.size()+o+c+otros));
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS CON LECTURA: &#x27;+r);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS CON EDICION: &#x27;+ed);
+  System.debug((noConf==0?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;REFERENCIAS NO CONFIRMADAS: &#x27;+noConf);
+  System.debug((inactivos==0?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOWS INACTIVOS: &#x27;+inactivos);
+  System.debug((invalidas==0?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;APEX INVALIDAS: &#x27;+invalidas);
+  Integer sinNombre=ai.size()-ar.size()+f15.size()-fr.size();
+  System.debug((sinNombre==0?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;ACCESOS SIN NOMBRE: &#x27;+sinNombre);
+  System.debug((activo?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;XCARET AGENTFORCE: &#x27;+asign);
+  resumen.put(p.Name,&#x27;APEX: &#x27;+ai.size()+&#x27; | FLOWS: &#x27;+f15.size()+&#x27; | OBJETOS: &#x27;+o+
+    &#x27; | CAMPOS: &#x27;+c+&#x27; | LECTURA: &#x27;+r+&#x27; | EDICION: &#x27;+ed+&#x27; | &#x27;+asign);
 }
-System.debug(&#x27;🔵 &#x27;+t+&#x27;========= RESUMEN GENERAL =========&#x27;);
+System.debug(linea);
+System.debug(t+&#x27;🏁 RESULTADO FINAL - SEGUIMIENTO&#x27;);
+System.debug(linea);
 for(String n:permisos) System.debug((resumen.containsKey(n)?&#x27;🔵 &#x27;:&#x27;🔴 &#x27;)+t+
-    &#x27;[&#x27;+n+&#x27;] &#x27;+(resumen.containsKey(n)?resumen.get(n):&#x27;PERMISSION SET NO ENCONTRADO&#x27;));
+  &#x27;[&#x27;+n+&#x27;] &#x27;+(resumen.containsKey(n)?resumen.get(n):&#x27;PERMISSION SET NO ENCONTRADO&#x27;));
 System.debug(&#x27;🔵 &#x27;+t+&#x27;TOTALES | SETS: &#x27;+resumen.size()+&#x27;/&#x27;+permisos.size()+
-    &#x27; | SETS ASIGNADOS ACTIVOS: &#x27;+totalU+&#x27; | APEX: &#x27;+totalA+&#x27; | FLOWS: &#x27;+totalF+
-    &#x27; | OBJETOS: &#x27;+totalO+&#x27; | CAMPOS: &#x27;+totalC+&#x27; | READ: &#x27;+totalR+
-    &#x27; | EDIT: &#x27;+totalE+&#x27; | OTROS: &#x27;+totalX+
-    &#x27; | ENTRADAS: &#x27;+(totalA+totalF+totalO+totalC+totalX));
+  &#x27; | SETS ASIGNADOS ACTIVOS: &#x27;+totalU+&#x27; | APEX: &#x27;+totalA+&#x27; | FLOWS: &#x27;+totalF+
+  &#x27; | OBJETOS: &#x27;+totalO+&#x27; | CAMPOS: &#x27;+totalC+&#x27; | READ: &#x27;+totalR+
+  &#x27; | EDIT: &#x27;+totalE+&#x27; | OTROS: &#x27;+totalX+
+  &#x27; | ENTRADAS: &#x27;+(totalA+totalF+totalO+totalC+totalX));
 System.debug(&#x27;🔵 &#x27;+t+&#x27;FIN DE AUDITORIA&#x27;);
+System.debug(linea);
 </code></pre>
       <div class="code-footer">El botón copia todo el script, incluso las líneas que no están visibles.</div>
-    </div></section><section class="section audit" id="agente"><h2>Agente: permisos compartidos</h2><p class=""><strong>Subagente / alcance:</strong> Permisos comunes del agente Xcaret Agentforce, no de un único subagente.</p><div class="permission"><span>Permission Set</span><div><code>COM_r3_objects_fields</code><code>NVCC_Agentforce_Fields</code><code>nvcc_camposAgentforce</code></div></div><p class=""><strong>Qué hace el script:</strong> Comprueba los tres Permission Sets compartidos por el agente. Al final muestra una línea por cada permiso y los totales de los tres.</p><p class=""><strong>Qué revisar al terminar:</strong> el bloque RESUMEN GENERAL muestra los nombres de los permisos, las cantidades de clases, flows, objetos y campos, los permisos de lectura/edición y la asignación directa al usuario. Comparar el mismo bloque y el detalle de FC y PROD.</p><p class="callout"><strong>Referencia de FC del 19/12/2026:</strong> COM_r3_objects_fields (399 campos), NVCC_Agentforce_Fields (1433 campos), nvcc_camposAgentforce (1470 campos). Total de filas: 3302. Son datos observados, no cantidades fijas del script.</p><div class="code-window" data-script="agente">
-      <div class="code-toolbar"><div><span class="code-file">Agente.apex</span><span class="code-meta">Apex · 137 líneas</span></div>
+    </div></section><section class="section audit" id="agente"><h2>Agente: permisos compartidos</h2><p class=""><strong>Subagente / alcance:</strong> Permisos comunes del agente Xcaret Agentforce, no de un único subagente.</p><div class="permission"><span>Permission Set</span><div><code>COM_r3_objects_fields</code><code>NVCC_Agentforce_Fields</code><code>nvcc_camposAgentforce</code></div></div><p class=""><strong>Qué hace el script:</strong> Comprueba los tres Permission Sets compartidos por el agente. Al final muestra una línea por cada permiso y los totales de los tres.</p><p class=""><strong>Qué revisar al terminar:</strong> el bloque RESUMEN GENERAL DE PERMISOS muestra los nombres de los permisos, las cantidades de clases, flows, objetos y campos, los permisos de lectura/edición y la asignación directa al usuario. Comparar el mismo bloque y el detalle de FC y PROD.</p><p class="callout"><strong>Referencia de FC del 19/12/2026:</strong> COM_r3_objects_fields (399 campos), NVCC_Agentforce_Fields (1433 campos), nvcc_camposAgentforce (1470 campos). Total de filas: 3302. Son datos observados que el script muestra como referencia de cantidades; no certifican igualdad de los campos.</p><div class="code-window" data-script="agente">
+      <div class="code-toolbar"><div><span class="code-file">Agente.apex</span><span class="code-meta">Apex · 201 líneas</span></div>
       <div class="copy-area"><span class="copy-status" role="status" aria-live="polite"></span><button class="copy-btn" type="button" data-copy="agente" title="Copiar código completo" aria-label="Copiar script de Agente: permisos compartidos"><span class="copy-icon" aria-hidden="true"></span><span class="sr-only">Copiar código</span></button></div></div>
       <pre tabindex="0" aria-label="Código Apex de Agente: permisos compartidos"><code id="code-agente">// Auditoria de solo lectura; copiar el bloque completo.
 String funcion=&#x27;AGENTE - PERMISOS COMPARTIDOS&#x27;;
 String agente=&#x27;Xcaret Agentforce&#x27;;
+String linea=&#x27;==============================================&#x27;;
 List&lt;String&gt; permisos=new List&lt;String&gt;{
-    &#x27;COM_r3_objects_fields&#x27;,&#x27;NVCC_Agentforce_Fields&#x27;,&#x27;nvcc_camposAgentforce&#x27;
+  &#x27;COM_r3_objects_fields&#x27;,&#x27;NVCC_Agentforce_Fields&#x27;,&#x27;nvcc_camposAgentforce&#x27;
 };
 Map&lt;String,String&gt; apexRef = new Map&lt;String,String&gt;{
-    &#x27;NVCC_Agentforce_Fields&#x27; =&gt; &#x27;AReservationCouponMetadataService,AReservationCouponMetadataServiceTest,FormatReservationEmailAction,&#x27; +
-        &#x27;FormatReservationEmailActionTest,GCOpenActMetadaService,GCOpenActMetadaServiceTest,&#x27; +
-        &#x27;OLIPickUpMetadataService,OLIPickUpMetadataServiceTest,PaidOppMetadataService,&#x27; +
-        &#x27;PaidOppMetadataServiceTest,ValidReservationsMetadataService,ValidReservationsMetadataServiceTest&#x27;,
-    &#x27;nvcc_camposAgentforce&#x27; =&gt; &#x27;AReservationCouponMetadataService,AReservationCouponMetadataServiceTest,ClsApi_AWSCognito,&#x27; +
-        &#x27;CognitoAuthLinkGenerator,FormatReservationEmailAction,FormatReservationEmailActionTest,&#x27; +
-        &#x27;GetPaxProfileAction,nvcc_GetPaxProfileAction,nvcc_GetPaxProfileActionTest,&#x27; +
-        &#x27;nvcc_savePhoneWA_MessagingSession,nvcc_savePhoneWA_MessagingSessionTest,nvcc_savePhoneWATest,&#x27; +
-        &#x27;OLIPickUpMetadataService,OLIPickUpMetadataServiceTest,OpportunityMetadataService,&#x27; +
-        &#x27;OpportunityMetadataServiceTest,ReservationMetadataService,ReservationMetadataServiceByNameTest&#x27;
+  &#x27;NVCC_Agentforce_Fields&#x27; =&gt; &#x27;AReservationCouponMetadataService,AReservationCouponMetadataServiceTest,FormatReservationEmailAction,&#x27; +
+    &#x27;FormatReservationEmailActionTest,GCOpenActMetadaService,GCOpenActMetadaServiceTest,&#x27; +
+    &#x27;OLIPickUpMetadataService,OLIPickUpMetadataServiceTest,PaidOppMetadataService,&#x27; +
+    &#x27;PaidOppMetadataServiceTest,ValidReservationsMetadataService,ValidReservationsMetadataServiceTest&#x27;,
+  &#x27;nvcc_camposAgentforce&#x27; =&gt; &#x27;AReservationCouponMetadataService,AReservationCouponMetadataServiceTest,ClsApi_AWSCognito,&#x27; +
+    &#x27;CognitoAuthLinkGenerator,FormatReservationEmailAction,FormatReservationEmailActionTest,&#x27; +
+    &#x27;GetPaxProfileAction,nvcc_GetPaxProfileAction,nvcc_GetPaxProfileActionTest,&#x27; +
+    &#x27;nvcc_savePhoneWA_MessagingSession,nvcc_savePhoneWA_MessagingSessionTest,nvcc_savePhoneWATest,&#x27; +
+    &#x27;OLIPickUpMetadataService,OLIPickUpMetadataServiceTest,OpportunityMetadataService,&#x27; +
+    &#x27;OpportunityMetadataServiceTest,ReservationMetadataService,ReservationMetadataServiceByNameTest&#x27;
 };
 Map&lt;String,String&gt; flowRef = new Map&lt;String,String&gt;();
 Organization org=[SELECT Name,IsSandbox FROM Organization LIMIT 1];
 String dominio=URL.getOrgDomainUrl().getHost();
 String ambiente=org.IsSandbox?&#x27;SANDBOX&#x27;:&#x27;PROD / NO SANDBOX&#x27;;
 if(org.IsSandbox &amp;&amp; dominio.toLowerCase().contains(&#x27;--fullcopy.&#x27;))
-    ambiente=&#x27;FULLCOPY (FC)&#x27;;
+  ambiente=&#x27;FULLCOPY (FC)&#x27;;
 String t=&#x27;[&#x27;+ambiente+&#x27; | &#x27;+funcion+&#x27;] &#x27;;
+System.debug(linea);
+System.debug(t+&#x27;🤖 XCARET | AUDITORIA DE PERMISOS - AGENTE&#x27;);
+System.debug(linea);
 System.debug(&#x27;🔵 &#x27;+t+&#x27;AMBIENTE: &#x27;+ambiente+&#x27; | DOMINIO: &#x27;+dominio);
 System.debug(&#x27;🔵 &#x27;+t+&#x27;ORG: &#x27;+org.Name+&#x27; | ID: &#x27;+UserInfo.getOrganizationId()+
-    &#x27; | FECHA: &#x27;+System.now()+&#x27; | USUARIO OBJETIVO: &#x27;+agente);
+  &#x27; | FECHA: &#x27;+System.now()+&#x27; | USUARIO OBJETIVO: &#x27;+agente);
 Map&lt;String,String&gt; resumen=new Map&lt;String,String&gt;();
 Integer totalA=0,totalF=0,totalO=0,totalC=0,totalR=0,totalE=0,totalX=0,totalU=0;
 for(PermissionSet p:[SELECT Id,Name,Label,PermissionsRunFlow FROM PermissionSet
-                     WHERE Name IN :permisos ORDER BY Name]){
-    Id pid=p.Id; String k=t+&#x27;[&#x27;+p.Name+&#x27;] &#x27;;
-    System.debug(&#x27;🟢 &#x27;+k+&#x27;PERMISSION SET ENCONTRADO: &#x27;+p.Label);
-    System.debug(&#x27;🔵 &#x27;+k+&#x27;RUN FLOW GENERAL: &#x27;+p.PermissionsRunFlow);
-    Set&lt;Id&gt; ai=new Set&lt;Id&gt;(), ar=new Set&lt;Id&gt;();
-    Set&lt;String&gt; fi=new Set&lt;String&gt;(), f15=new Set&lt;String&gt;(), fr=new Set&lt;String&gt;();
-    Set&lt;String&gt; vistosA=new Set&lt;String&gt;(), vistosF=new Set&lt;String&gt;();
-    Integer otros=0, inactivos=0, invalidas=0, noConf=0;
-    for(SetupEntityAccess e:[SELECT SetupEntityId,SetupEntityType
-                             FROM SetupEntityAccess WHERE ParentId=:pid]){
-        if(e.SetupEntityType==&#x27;ApexClass&#x27;) ai.add(e.SetupEntityId);
-        else if(e.SetupEntityType==&#x27;FlowDefinition&#x27;){
-            String s=String.valueOf(e.SetupEntityId);
-            fi.add(s); fi.add(s.left(15)); f15.add(s.left(15));
-        }else{
-            otros++;
-            System.debug(&#x27;🟡 &#x27;+k+&#x27;OTRO ACCESO | &#x27;+e.SetupEntityType+
-                &#x27; | ID: &#x27;+e.SetupEntityId+&#x27; | ASIGNADO: SI; REVISAR NOMBRE&#x27;);
-        }
+          WHERE Name IN :permisos ORDER BY Name]){
+  Id pid=p.Id; String k=t+&#x27;[&#x27;+p.Name+&#x27;] &#x27;;
+  System.debug(linea);
+  System.debug(t+&#x27;🔵 PERMISSION SET: &#x27;+p.Label);
+  System.debug(linea);
+  System.debug(&#x27;🟢 &#x27;+k+&#x27;API NAME: &#x27;+p.Name);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;ID: &#x27;+pid);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;RUN FLOW GENERAL: &#x27;+p.PermissionsRunFlow);
+  Set&lt;Id&gt; ai=new Set&lt;Id&gt;(), ar=new Set&lt;Id&gt;();
+  Set&lt;String&gt; fi=new Set&lt;String&gt;(), f15=new Set&lt;String&gt;(), fr=new Set&lt;String&gt;();
+  Set&lt;String&gt; vistosA=new Set&lt;String&gt;(), vistosF=new Set&lt;String&gt;();
+  Integer otros=0, inactivos=0, invalidas=0, noConf=0;
+  System.debug(linea);
+  System.debug(k+&#x27;🔎 INVENTARIO DE ACCESOS&#x27;);
+  System.debug(linea);
+  for(SetupEntityAccess e:[SELECT SetupEntityId,SetupEntityType
+              FROM SetupEntityAccess WHERE ParentId=:pid]){
+    if(e.SetupEntityType==&#x27;ApexClass&#x27;) ai.add(e.SetupEntityId);
+    else if(e.SetupEntityType==&#x27;FlowDefinition&#x27;){
+      String s=String.valueOf(e.SetupEntityId);
+      fi.add(s); fi.add(s.left(15)); f15.add(s.left(15));
+    }else{
+      otros++;
+      System.debug(&#x27;🟡 &#x27;+k+&#x27;OTRO ACCESO | &#x27;+e.SetupEntityType+
+        &#x27; | ID: &#x27;+e.SetupEntityId+&#x27; | ASIGNADO: SI; REVISAR NOMBRE&#x27;);
     }
-    for(ApexClass a:[SELECT Id,Name,IsValid FROM ApexClass
-                     WHERE Id IN :ai ORDER BY Name]){
-        ar.add(a.Id); vistosA.add(a.Name.toLowerCase());
-        if(!a.IsValid) invalidas++;
-        System.debug((a.IsValid?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;APEX | &#x27;+a.Name+
-            &#x27; | ASIGNADO: SI | CLASE VALIDA: &#x27;+a.IsValid);
+  }
+  System.debug(linea);
+  System.debug(k+&#x27;📦 APEX CLASS ACCESS&#x27;);
+  System.debug(linea);
+  for(ApexClass a:[SELECT Id,Name,IsValid FROM ApexClass
+          WHERE Id IN :ai ORDER BY Name]){
+    ar.add(a.Id); vistosA.add(a.Name.toLowerCase());
+    if(!a.IsValid) invalidas++;
+    System.debug((a.IsValid?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;APEX | &#x27;+a.Name+
+      &#x27; | ASIGNADO: SI | CLASE VALIDA: &#x27;+a.IsValid);
+  }
+  for(Id idA:ai) if(!ar.contains(idA))
+    System.debug(&#x27;🟡 &#x27;+k+&#x27;APEX | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idA);
+  System.debug(linea);
+  System.debug(k+&#x27;⚡ FLOW ACCESS&#x27;);
+  System.debug(linea);
+  if(!fi.isEmpty()) for(FlowDefinitionView f:[SELECT ApiName,DurableId,
+    ActiveVersionId FROM FlowDefinitionView WHERE DurableId IN :fi LIMIT 200]){
+    fr.add(f.DurableId.left(15)); vistosF.add(f.ApiName.toLowerCase());
+    Boolean activo=String.isNotBlank(f.ActiveVersionId);
+    if(!activo) inactivos++;
+    System.debug((activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+f.ApiName+
+      &#x27; | ASIGNADO: SI | ESTADO: &#x27;+(activo?&#x27;ACTIVO&#x27;:&#x27;INACTIVO&#x27;));
+  }
+  for(String idF:f15) if(!fr.contains(idF))
+    System.debug(&#x27;🟡 &#x27;+k+&#x27;FLOW | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idF);
+  System.debug(linea);
+  System.debug(k+&#x27;🔎 COMPONENTES DE REFERENCIA NO CONFIRMADOS&#x27;);
+  System.debug(linea);
+  if(apexRef.containsKey(p.Name)) for(String n:apexRef.get(p.Name).split(&#x27;,&#x27;)){
+    if(!vistosA.contains(n.toLowerCase())){
+      noConf++;
+      System.debug((ar.size()==ai.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;APEX | &#x27;+n+
+        &#x27; | ACCESO DE REFERENCIA NO CONFIRMADO&#x27;);
     }
-    for(Id idA:ai) if(!ar.contains(idA))
-        System.debug(&#x27;🟡 &#x27;+k+&#x27;APEX | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idA);
-    if(!fi.isEmpty()) for(FlowDefinitionView f:[SELECT ApiName,DurableId,
-        ActiveVersionId FROM FlowDefinitionView WHERE DurableId IN :fi LIMIT 200]){
-        fr.add(f.DurableId.left(15)); vistosF.add(f.ApiName.toLowerCase());
-        Boolean activo=String.isNotBlank(f.ActiveVersionId);
-        if(!activo) inactivos++;
-        System.debug((activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+f.ApiName+
-            &#x27; | ASIGNADO: SI | VERSION ACTIVA: &#x27;+activo);
+  }
+  if(flowRef.containsKey(p.Name)) for(String n:flowRef.get(p.Name).split(&#x27;,&#x27;)){
+    if(!vistosF.contains(n.toLowerCase())){
+      noConf++;
+      System.debug((fr.size()==f15.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+n+
+        &#x27; | ACCESO DE REFERENCIA NO CONFIRMADO&#x27;);
     }
-    for(String idF:f15) if(!fr.contains(idF))
-        System.debug(&#x27;🟡 &#x27;+k+&#x27;FLOW | ASIGNADO: SI | NOMBRE NO RESUELTO | &#x27;+idF);
-    if(apexRef.containsKey(p.Name)) for(String n:apexRef.get(p.Name).split(&#x27;,&#x27;)){
-        if(!vistosA.contains(n.toLowerCase())){
-            noConf++;
-            System.debug((ar.size()==ai.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;APEX | &#x27;+n+
-                &#x27; | ACCESO DE REFERENCIA HISTORICA NO CONFIRMADO&#x27;);
-        }
+  }
+  System.debug(linea);
+  System.debug(k+&#x27;📁 OBJECT PERMISSIONS&#x27;);
+  System.debug(linea);
+  Set&lt;String&gt; va=new Set&lt;String&gt;();
+  Integer o=0,c=0,r=0,ed=0,soloLectura=0,lecturaEdicion=0;
+  for(ObjectPermissions z:[SELECT SobjectType,PermissionsRead,PermissionsCreate,
+    PermissionsEdit,PermissionsDelete,PermissionsViewAllFields,
+    PermissionsViewAllRecords,PermissionsModifyAllRecords
+    FROM ObjectPermissions WHERE ParentId=:pid ORDER BY SobjectType]){
+    o++; if(z.PermissionsViewAllFields) va.add(z.SobjectType);
+    System.debug(&#x27;🔵 &#x27;+k+&#x27;OBJETO | &#x27;+z.SobjectType+&#x27; | READ: &#x27;+z.PermissionsRead+
+      &#x27; | CREATE: &#x27;+z.PermissionsCreate+&#x27; | EDIT: &#x27;+z.PermissionsEdit+
+      &#x27; | DELETE: &#x27;+z.PermissionsDelete+&#x27; | VIEW ALL FIELDS: &#x27;+
+      z.PermissionsViewAllFields+&#x27; | VIEW ALL RECORDS: &#x27;+z.PermissionsViewAllRecords+
+      &#x27; | MODIFY ALL RECORDS: &#x27;+z.PermissionsModifyAllRecords);
+  }
+  System.debug(linea);
+  System.debug(k+&#x27;🔐 FIELD LEVEL SECURITY&#x27;);
+  System.debug(linea);
+  Map&lt;String,Integer&gt; porObj=new Map&lt;String,Integer&gt;();
+  for(FieldPermissions f:[SELECT SobjectType,Field,PermissionsRead,PermissionsEdit
+              FROM FieldPermissions WHERE ParentId=:pid
+              ORDER BY SobjectType,Field]){
+    c++; if(f.PermissionsRead) r++; if(f.PermissionsEdit) ed++;
+    if(f.PermissionsRead &amp;&amp; !f.PermissionsEdit) soloLectura++;
+    if(f.PermissionsRead &amp;&amp; f.PermissionsEdit) lecturaEdicion++;
+    String s=f.SobjectType;
+    porObj.put(s,(porObj.containsKey(s)?porObj.get(s):0)+1);
+    System.debug((f.PermissionsRead?&#x27;🟢 &#x27;:&#x27;🔵 &#x27;)+k+&#x27;CAMPO | &#x27;+f.Field+
+      &#x27; | READ: &#x27;+(f.PermissionsRead?&#x27;SI&#x27;:&#x27;NO&#x27;)+&#x27; | EDIT: &#x27;+(f.PermissionsEdit?&#x27;SI&#x27;:&#x27;NO&#x27;)+
+      &#x27; | VIEW ALL FIELDS: &#x27;+va.contains(s));
+  }
+  System.debug(&#x27;----------------------------------------------&#x27;);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;TOTAL CAMPOS: &#x27;+c);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;SOLO LECTURA: &#x27;+soloLectura);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;LECTURA Y EDICION: &#x27;+lecturaEdicion);
+  List&lt;String&gt; objs=new List&lt;String&gt;(porObj.keySet()); objs.sort();
+  for(String s:objs) System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS POR OBJETO | &#x27;+s+&#x27; | &#x27;+porObj.get(s));
+  System.debug(linea);
+  System.debug(k+&#x27;👤 USUARIOS CON PERMISSION SET ASIGNADO&#x27;);
+  System.debug(linea);
+  List&lt;PermissionSetAssignment&gt; u=[SELECT Assignee.Name,Assignee.IsActive
+    FROM PermissionSetAssignment WHERE PermissionSetId=:pid
+    AND PermissionSetGroupId=null ORDER BY Assignee.Name];
+  Boolean activo=false, asignadoAgente=false;
+  for(PermissionSetAssignment a:u){
+    System.debug((a.Assignee.IsActive?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+a.Assignee.Name+
+      &#x27; | &#x27;+(a.Assignee.IsActive?&#x27;ACTIVO&#x27;:&#x27;INACTIVO&#x27;));
+    if(a.Assignee.Name==agente){
+      asignadoAgente=true; if(a.Assignee.IsActive) activo=true;
     }
-    if(flowRef.containsKey(p.Name)) for(String n:flowRef.get(p.Name).split(&#x27;,&#x27;)){
-        if(!vistosF.contains(n.toLowerCase())){
-            noConf++;
-            System.debug((fr.size()==f15.size()?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOW | &#x27;+n+
-                &#x27; | ACCESO DE REFERENCIA HISTORICA NO CONFIRMADO&#x27;);
-        }
-    }
-    Set&lt;String&gt; va=new Set&lt;String&gt;();
-    Integer o=0,c=0,r=0,ed=0;
-    for(ObjectPermissions z:[SELECT SobjectType,PermissionsRead,PermissionsCreate,
-        PermissionsEdit,PermissionsDelete,PermissionsViewAllFields,
-        PermissionsViewAllRecords,PermissionsModifyAllRecords
-        FROM ObjectPermissions WHERE ParentId=:pid ORDER BY SobjectType]){
-        o++; if(z.PermissionsViewAllFields) va.add(z.SobjectType);
-        System.debug(&#x27;🔵 &#x27;+k+&#x27;OBJETO | &#x27;+z.SobjectType+&#x27; | READ: &#x27;+z.PermissionsRead+
-            &#x27; | CREATE: &#x27;+z.PermissionsCreate+&#x27; | EDIT: &#x27;+z.PermissionsEdit+
-            &#x27; | DELETE: &#x27;+z.PermissionsDelete+&#x27; | VIEW ALL FIELDS: &#x27;+
-            z.PermissionsViewAllFields+&#x27; | VIEW ALL RECORDS: &#x27;+z.PermissionsViewAllRecords+
-            &#x27; | MODIFY ALL RECORDS: &#x27;+z.PermissionsModifyAllRecords);
-    }
-    Map&lt;String,Integer&gt; porObj=new Map&lt;String,Integer&gt;();
-    for(FieldPermissions f:[SELECT SobjectType,Field,PermissionsRead,PermissionsEdit
-                            FROM FieldPermissions WHERE ParentId=:pid
-                            ORDER BY SobjectType,Field]){
-        c++; if(f.PermissionsRead) r++; if(f.PermissionsEdit) ed++;
-        String s=f.SobjectType;
-        porObj.put(s,(porObj.containsKey(s)?porObj.get(s):0)+1);
-        System.debug((f.PermissionsRead?&#x27;🟢 &#x27;:&#x27;🔵 &#x27;)+k+&#x27;CAMPO | &#x27;+f.Field+
-            &#x27; | READ: &#x27;+f.PermissionsRead+&#x27; | EDIT: &#x27;+f.PermissionsEdit+
-            &#x27; | VIEW ALL FIELDS: &#x27;+va.contains(s));
-    }
-    List&lt;String&gt; objs=new List&lt;String&gt;(porObj.keySet()); objs.sort();
-    for(String s:objs) System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS POR OBJETO | &#x27;+s+&#x27; | &#x27;+porObj.get(s));
-    List&lt;PermissionSetAssignment&gt; u=[SELECT Assignee.Name,Assignee.IsActive
-        FROM PermissionSetAssignment WHERE PermissionSetId=:pid
-        AND PermissionSetGroupId=null AND Assignee.Name=:agente];
-    Boolean activo=false;
-    for(PermissionSetAssignment a:u) if(a.Assignee.IsActive) activo=true;
-    if(activo) totalU++;
-    String asign=u.isEmpty()?&#x27;NO ASIGNADO DIRECTAMENTE&#x27;:
-        activo?&#x27;ASIGNADO DIRECTAMENTE - ACTIVO&#x27;:&#x27;ASIGNADO DIRECTAMENTE - INACTIVO&#x27;;
-    System.debug((u.isEmpty()?&#x27;🔴 &#x27;:activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+agente+&#x27; | &#x27;+asign);
-    totalA+=ai.size(); totalF+=f15.size(); totalO+=o; totalC+=c;
-    totalR+=r; totalE+=ed; totalX+=otros;
-    resumen.put(p.Name,&#x27;APEX: &#x27;+ai.size()+&#x27; | FLOWS: &#x27;+f15.size()+
-        &#x27; | OBJETOS: &#x27;+o+&#x27; | CAMPOS: &#x27;+c+&#x27; | READ: &#x27;+r+&#x27; | EDIT: &#x27;+ed+
-        &#x27; | OTROS: &#x27;+otros+&#x27; | TOTAL: &#x27;+(ai.size()+f15.size()+o+c+otros)+
-        &#x27; | REFERENCIA NO CONFIRMADA: &#x27;+noConf+&#x27; | FLOWS INACTIVOS: &#x27;+inactivos+
-        &#x27; | APEX INVALIDAS: &#x27;+invalidas+&#x27; | SIN NOMBRE: &#x27;+
-        (ai.size()-ar.size()+f15.size()-fr.size())+&#x27; | &#x27;+asign);
+  }
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;TOTAL USUARIOS ASIGNADOS: &#x27;+u.size());
+  if(activo) totalU++;
+  String asign=!asignadoAgente?&#x27;NO ASIGNADO DIRECTAMENTE&#x27;:
+    activo?&#x27;ASIGNADO DIRECTAMENTE - ACTIVO&#x27;:&#x27;ASIGNADO DIRECTAMENTE - INACTIVO&#x27;;
+  System.debug((!asignadoAgente?&#x27;🔴 &#x27;:activo?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+agente+&#x27; | &#x27;+asign);
+  totalA+=ai.size(); totalF+=f15.size(); totalO+=o; totalC+=c;
+  totalR+=r; totalE+=ed; totalX+=otros;
+  System.debug(linea);
+  System.debug(k+&#x27;📊 RESUMEN GENERAL DE PERMISOS&#x27;);
+  System.debug(linea);
+  Map&lt;String,Integer&gt; camposRef=new Map&lt;String,Integer&gt;{
+    &#x27;COM_r3_objects_fields&#x27;=&gt;399,&#x27;NVCC_Agentforce_Fields&#x27;=&gt;1433,&#x27;nvcc_camposAgentforce&#x27;=&gt;1470
+  };
+  Integer ref=camposRef.get(p.Name);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;APEX CLASSES: &#x27;+ai.size());
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;FLOWS: &#x27;+f15.size());
+  System.debug((c==ref?&#x27;🟢 &#x27;:c&lt;ref?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FIELD PERMISSIONS: &#x27;+c+&#x27; / &#x27;+ref+&#x27; | FC OBSERVADO 19/12/2026&#x27;);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;TOTAL APEX + FLOW + CAMPOS: &#x27;+(ai.size()+f15.size()+c));
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;OBJETOS: &#x27;+o);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;OTROS ACCESOS: &#x27;+otros);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;TOTAL ENTRADAS CONSULTADAS: &#x27;+(ai.size()+f15.size()+o+c+otros));
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS CON LECTURA: &#x27;+r);
+  System.debug(&#x27;🔵 &#x27;+k+&#x27;CAMPOS CON EDICION: &#x27;+ed);
+  System.debug((noConf==0?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;REFERENCIAS NO CONFIRMADAS: &#x27;+noConf);
+  System.debug((inactivos==0?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;FLOWS INACTIVOS: &#x27;+inactivos);
+  System.debug((invalidas==0?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;APEX INVALIDAS: &#x27;+invalidas);
+  Integer sinNombre=ai.size()-ar.size()+f15.size()-fr.size();
+  System.debug((sinNombre==0?&#x27;🟢 &#x27;:&#x27;🟡 &#x27;)+k+&#x27;ACCESOS SIN NOMBRE: &#x27;+sinNombre);
+  System.debug((activo?&#x27;🟢 &#x27;:&#x27;🔴 &#x27;)+k+&#x27;XCARET AGENTFORCE: &#x27;+asign);
+  resumen.put(p.Name,&#x27;APEX: &#x27;+ai.size()+&#x27; | FLOWS: &#x27;+f15.size()+&#x27; | OBJETOS: &#x27;+o+
+    &#x27; | CAMPOS: &#x27;+c+&#x27; | LECTURA: &#x27;+r+&#x27; | EDICION: &#x27;+ed+&#x27; | &#x27;+asign);
 }
-System.debug(&#x27;🔵 &#x27;+t+&#x27;========= RESUMEN GENERAL =========&#x27;);
+System.debug(linea);
+System.debug(t+&#x27;🏁 RESULTADO FINAL - AGENTE&#x27;);
+System.debug(linea);
 for(String n:permisos) System.debug((resumen.containsKey(n)?&#x27;🔵 &#x27;:&#x27;🔴 &#x27;)+t+
-    &#x27;[&#x27;+n+&#x27;] &#x27;+(resumen.containsKey(n)?resumen.get(n):&#x27;PERMISSION SET NO ENCONTRADO&#x27;));
+  &#x27;[&#x27;+n+&#x27;] &#x27;+(resumen.containsKey(n)?resumen.get(n):&#x27;PERMISSION SET NO ENCONTRADO&#x27;));
 System.debug(&#x27;🔵 &#x27;+t+&#x27;TOTALES | SETS: &#x27;+resumen.size()+&#x27;/&#x27;+permisos.size()+
-    &#x27; | SETS ASIGNADOS ACTIVOS: &#x27;+totalU+&#x27; | APEX: &#x27;+totalA+&#x27; | FLOWS: &#x27;+totalF+
-    &#x27; | OBJETOS: &#x27;+totalO+&#x27; | CAMPOS: &#x27;+totalC+&#x27; | READ: &#x27;+totalR+
-    &#x27; | EDIT: &#x27;+totalE+&#x27; | OTROS: &#x27;+totalX+
-    &#x27; | ENTRADAS: &#x27;+(totalA+totalF+totalO+totalC+totalX));
+  &#x27; | SETS ASIGNADOS ACTIVOS: &#x27;+totalU+&#x27; | APEX: &#x27;+totalA+&#x27; | FLOWS: &#x27;+totalF+
+  &#x27; | OBJETOS: &#x27;+totalO+&#x27; | CAMPOS: &#x27;+totalC+&#x27; | READ: &#x27;+totalR+
+  &#x27; | EDIT: &#x27;+totalE+&#x27; | OTROS: &#x27;+totalX+
+  &#x27; | ENTRADAS: &#x27;+(totalA+totalF+totalO+totalC+totalX));
+System.debug((totalC==3302?&#x27;🟢 &#x27;:totalC&lt;3302?&#x27;🔴 &#x27;:&#x27;🟡 &#x27;)+t+&#x27;TOTAL CAMPOS: &#x27;+totalC+&#x27; / 3302 | FC 19/12/2026&#x27;);
 System.debug(&#x27;🔵 &#x27;+t+&#x27;FIN DE AUDITORIA&#x27;);
+System.debug(linea);
 </code></pre>
       <div class="code-footer">El botón copia todo el script, incluso las líneas que no están visibles.</div>
     </div></section><section class="section audit" id="custom-metadata"><h2>Custom Metadata: tipos y registros</h2><p><strong>Subagente / alcance:</strong> Transversal. AFI, Unidad de Negocio, creación y clasificación de casos, y autenticación.</p><p><strong>Qué hace el script:</strong> Busca los cuatro tipos documentados y muestra su Label y API Name, los nombres de cada registro y la cantidad por tipo. También identifica candidatos adicionales por nombre, sin afirmar que el agente los utilice.</p><p><strong>Tipos documentados:</strong> NVCC_EstablecimientoGastronomico__mdt (AFI); nvcc_UnidadNegocioRouting__mdt (enrutamiento); NVCC_ClasificacionCasoAgentforce__mdt (clasificación); workaround_Auth__mdt (autenticación).</p><p><strong>Qué revisar al terminar:</strong> Comparar RESUMEN POR CUSTOM METADATA, TOTAL REGISTROS CONSULTADOS y los nombres individuales en FC y PROD. Si falta un registro, buscar por API Name en Setup → Custom Metadata Types → Manage Records.</p><p><strong>🟢 Verde:</strong> Tipo o registro encontrado; no confirma igualdad entre ambientes.</p><p><strong>🔴 Rojo:</strong> Tipo documentado no encontrado. Confirmar en FC.</p><p><strong>🟡 Amarillo:</strong> Tipo sin registros, error de consulta o candidato adicional cuyo uso no está confirmado. No implica que falte un permiso.</p><p><strong>🔵 Azul:</strong> Ambiente, cantidades y datos informativos.</p><p><strong>Límite de la auditoría:</strong> No compara los valores de los campos de los registros ni expone credenciales; no confirma todas las dependencias indirectas. No modifica la organización.</p><div class="code-window" data-script="custom-metadata">
